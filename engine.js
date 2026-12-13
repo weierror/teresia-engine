@@ -1,5 +1,5 @@
 /* 特蕾西婭的箱庭引擎 */
-(function(){const h=document.getElementById('tr')||document.body,l=document.createElement('link');l.rel='stylesheet';l.href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap";document.head.appendChild(l);h.insertAdjacentHTML('beforeend',"<style>\n#gm{font-family:'DotGothic16',monospace}\n#gm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}\n#gm .card{flex:1 1 140px;text-align:left;padding:6px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1.6;cursor:pointer}\n#gm .card.on{border-color:#c9a54a;box-shadow:0 0 0 1px #c9a54a inset}\n#gm .card.night{cursor:default;letter-spacing:1px}\n#gm .card.warn{border-color:#e05a5a;color:#e88a8a}\n#gm .card.ally{flex:0 1 120px}\n#gm .card:disabled{cursor:default;opacity:1}\n#gm .hpb{height:8px;margin-top:6px;background:rgba(128,128,128,.3);border-radius:4px;overflow:hidden}\n#gm .hpb i{display:block;height:100%;background:#d06a6a}\n#gm .tag{font-size:11px;margin-left:6px;opacity:.6}\n#gm #panel{margin-top:8px;padding:10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;min-height:96px}\n#gm .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}\n#gm .desc{margin:6px 0 8px;color:var(--text-secondary);font-size:14px;line-height:1.6}\n#gm .acts{display:flex;flex-direction:column;gap:6px}\n#gm .acts.wrap{flex-direction:row;flex-wrap:wrap}\n#gm .act,#gm .chip,#gm .mini{font:inherit;font-size:14px;text-align:left}\n#gm .act small{opacity:.65;margin-left:6px}\n#gm .push{border-color:#e05a5a}\n#gm #bag{margin-top:8px;font-size:13px;line-height:2}\n#gm .it{display:inline-block;padding:0 8px;margin-right:4px;border-radius:6px;background:var(--bg-neutral)}\n#gm .none{opacity:.5}\n#gm #noteBox{margin-top:8px;border:1px dashed rgba(201,165,74,.6);border-radius:8px;padding:6px 10px}\n#gm #noteBox summary{cursor:pointer;font-size:14px;color:#c9a54a}\n#gm #note{width:100%;box-sizing:border-box;margin-top:6px;min-height:84px;font:inherit;font-size:14px;line-height:1.6;resize:vertical}\n#gm #noteBox small{display:block;opacity:.6;font-size:12px;margin-top:2px}\n#gm #log{margin-top:8px;max-height:200px;overflow:auto;padding:8px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;font-size:14px;line-height:1.7}\n#gm .l.roll{color:var(--text-secondary);font-size:12px}\n#gm .l.say{color:#c98aa0}\n#gm .l.get{color:#c9a54a}\n#gm .l.san{color:#a487d6}\n#gm .l.event{color:#d06a6a}\n#gm #dice{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,8,12,.45);z-index:5;pointer-events:none}\n#gm .dn{font-size:64px;color:#fff;text-shadow:4px 4px 0 #000;line-height:1}\n#gm .dl{font-size:18px;color:#ddd;margin-top:8px;text-shadow:2px 2px 0 #000}\n#gm #hud{position:absolute;left:10px;top:8px;z-index:4;font-size:13px;color:#f1e6cf;text-shadow:2px 2px 0 #000;pointer-events:none}\n#gm input{flex:1;min-width:180px;font:inherit}\n#gm #vb{justify-content:center}\n#gm #vb button{font:inherit;font-size:14px}\n#gm #vb button[aria-pressed=\"true\"]{background:var(--bg-neutral)}\n#gm #bub{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:82%;display:none;z-index:4;padding:8px 14px;background:rgba(20,14,18,.88);border:2px solid #c9a54a;color:#f1e6cf;font-size:15px;line-height:1.5;text-align:center;box-shadow:3px 3px 0 #000;pointer-events:none}\n</style>\n<div id=\"gm\">\n<div id=\"c\" style=\"height:430px;position:relative;cursor:grab;touch-action:none\"><div id=\"hud\"></div><div id=\"dice\"></div><div id=\"bub\" role=\"status\"></div></div>\n<div class=\"row\" id=\"vb\"><button id=\"bTalk\"><i class=\"ti ti-message-circle\" aria-hidden=\"true\"></i> 說句話</button><button data-v=\"t\" aria-pressed=\"false\"><i class=\"ti ti-zoom-in\" aria-hidden=\"true\"></i> 看特蕾西婭</button><button data-v=\"m\" aria-pressed=\"false\"><i class=\"ti ti-user\" aria-hidden=\"true\"></i> 看主人</button><button data-v=\"a\" id=\"vA\" aria-pressed=\"false\" hidden><i class=\"ti ti-paw\" aria-hidden=\"true\"></i> 看夥伴</button><button data-v=\"x\" id=\"vX\" aria-pressed=\"false\" hidden><i class=\"ti ti-skull\" aria-hidden=\"true\"></i> 看怪物</button><button data-v=\"room\" aria-pressed=\"true\"><i class=\"ti ti-refresh\" aria-hidden=\"true\"></i> 回到原本視角</button></div>\n<div class=\"row\" id=\"pcs\"></div>\n<div id=\"panel\"></div>\n<div id=\"bag\"></div>\n<details id=\"noteBox\"><summary><i class=\"ti ti-notebook\" aria-hidden=\"true\"></i> 推理筆記（不影響遊戲，結局時才會比對）</summary><textarea id=\"note\" aria-label=\"推理筆記\" placeholder=\"寫下主人的推理：真相是什麼？誰在說謊？那東西想要什麼？\"></textarea><small>自動保存，會跟著進度帶到下一個房間。特蕾西婭在結局之前不會偷看。</small></details>\n<div id=\"log\" aria-live=\"polite\"></div>\n<div class=\"row\"><input id=\"free\" placeholder=\"自由行動：例如「敲敲看牆壁」，或貼上「追加：…」\" aria-label=\"自由行動\"><button id=\"bFree\"><i class=\"ti ti-pencil\" aria-hidden=\"true\"></i> 交給特蕾西婭判定</button></div>\n</div>");})();
+(function(){const h=document.getElementById('tr')||document.body,l=document.createElement('link');l.rel='stylesheet';l.href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap";document.head.appendChild(l);h.insertAdjacentHTML('beforeend',"<style>\n#gm{font-family:'DotGothic16',monospace}\n#gm .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}\n#gm .card{flex:1 1 140px;text-align:left;padding:6px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;background:transparent;color:inherit;font:inherit;font-size:14px;line-height:1.6;cursor:pointer}\n#gm .card.on{border-color:#c9a54a;box-shadow:0 0 0 1px #c9a54a inset}\n#gm .card.night{cursor:default;letter-spacing:1px}\n#gm .card.warn{border-color:#e05a5a;color:#e88a8a}\n#gm .card.ally{flex:0 1 120px}\n#gm .card:disabled{cursor:default;opacity:1}\n#gm .hpb{height:8px;margin-top:6px;background:rgba(128,128,128,.3);border-radius:4px;overflow:hidden}\n#gm .hpb i{display:block;height:100%;background:#d06a6a}\n#gm .tag{font-size:11px;margin-left:6px;opacity:.6}\n#gm #panel{margin-top:8px;padding:10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;min-height:96px}\n#gm .ph{display:flex;justify-content:space-between;align-items:center;gap:8px}\n#gm .desc{margin:6px 0 8px;color:var(--text-secondary);font-size:14px;line-height:1.6}\n#gm .acts{display:flex;flex-direction:column;gap:6px}\n#gm .acts.wrap{flex-direction:row;flex-wrap:wrap}\n#gm .act,#gm .chip,#gm .mini{font:inherit;font-size:14px;text-align:left}\n#gm .act small{opacity:.65;margin-left:6px}\n#gm .push{border-color:#e05a5a}\n#gm .luck{border-color:#7cc46a}\n#gm #bag{margin-top:8px;font-size:13px;line-height:2}\n#gm .it{display:inline-block;padding:0 8px;margin-right:4px;border-radius:6px;background:var(--bg-neutral)}\n#gm .none{opacity:.5}\n#gm #noteBox{margin-top:8px;border:1px dashed rgba(201,165,74,.6);border-radius:8px;padding:6px 10px}\n#gm #noteBox summary{cursor:pointer;font-size:14px;color:#c9a54a}\n#gm #note{width:100%;box-sizing:border-box;margin-top:6px;min-height:84px;font:inherit;font-size:14px;line-height:1.6;resize:vertical}\n#gm #noteBox small{display:block;opacity:.6;font-size:12px;margin-top:2px}\n#gm #log{margin-top:8px;max-height:200px;overflow:auto;padding:8px 10px;border:1px solid rgba(128,128,128,.35);border-radius:8px;font-size:14px;line-height:1.7}\n#gm .l.roll{color:var(--text-secondary);font-size:12px}\n#gm .l.say{color:#c98aa0}\n#gm .l.get{color:#c9a54a}\n#gm .l.san{color:#a487d6}\n#gm .l.event{color:#d06a6a}\n#gm #dice{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:rgba(10,8,12,.45);z-index:5;pointer-events:none}\n#gm .dn{font-size:64px;color:#fff;text-shadow:4px 4px 0 #000;line-height:1}\n#gm .dl{font-size:18px;color:#ddd;margin-top:8px;text-shadow:2px 2px 0 #000}\n#gm #hud{position:absolute;left:10px;top:8px;z-index:4;font-size:13px;color:#f1e6cf;text-shadow:2px 2px 0 #000;pointer-events:none}\n#gm input{flex:1;min-width:180px;font:inherit}\n#gm #vb{justify-content:center}\n#gm #vb button{font:inherit;font-size:14px}\n#gm #vb button[aria-pressed=\"true\"]{background:var(--bg-neutral)}\n#gm #bub{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);max-width:82%;display:none;z-index:4;padding:8px 14px;background:rgba(20,14,18,.88);border:2px solid #c9a54a;color:#f1e6cf;font-size:15px;line-height:1.5;text-align:center;box-shadow:3px 3px 0 #000;pointer-events:none}\n</style>\n<div id=\"gm\">\n<div id=\"c\" style=\"height:430px;position:relative;cursor:grab;touch-action:none\"><div id=\"hud\"></div><div id=\"dice\"></div><div id=\"bub\" role=\"status\"></div></div>\n<div class=\"row\" id=\"vb\"><button id=\"bTalk\"><i class=\"ti ti-message-circle\" aria-hidden=\"true\"></i> 說句話</button><button data-v=\"t\" aria-pressed=\"false\"><i class=\"ti ti-zoom-in\" aria-hidden=\"true\"></i> 看特蕾西婭</button><button data-v=\"m\" aria-pressed=\"false\"><i class=\"ti ti-user\" aria-hidden=\"true\"></i> 看主人</button><button data-v=\"a\" id=\"vA\" aria-pressed=\"false\" hidden><i class=\"ti ti-paw\" aria-hidden=\"true\"></i> 看夥伴</button><button data-v=\"x\" id=\"vX\" aria-pressed=\"false\" hidden><i class=\"ti ti-skull\" aria-hidden=\"true\"></i> 看怪物</button><button data-v=\"room\" aria-pressed=\"true\"><i class=\"ti ti-refresh\" aria-hidden=\"true\"></i> 回到原本視角</button></div>\n<div class=\"row\" id=\"pcs\"></div>\n<div id=\"panel\"></div>\n<div id=\"bag\"></div>\n<details id=\"noteBox\"><summary><i class=\"ti ti-notebook\" aria-hidden=\"true\"></i> 推理筆記（不影響遊戲，結局時才會比對）</summary><textarea id=\"note\" aria-label=\"推理筆記\" placeholder=\"寫下主人的推理：真相是什麼？誰在說謊？那東西想要什麼？\"></textarea><small>自動保存，會跟著進度帶到下一個房間。特蕾西婭在結局之前不會偷看。</small></details>\n<div id=\"log\" aria-live=\"polite\"></div>\n<div class=\"row\"><input id=\"free\" placeholder=\"自由行動：例如「敲敲看牆壁」，或貼上「追加：…」\" aria-label=\"自由行動\"><button id=\"bFree\"><i class=\"ti ti-pencil\" aria-hidden=\"true\"></i> 交給特蕾西婭判定</button></div>\n</div>");})();
 const ROOM=window.ROOM;
 const $=i=>document.getElementById(i),el=$('c');
 const REAL=false,PX=3,Q=0.45,H=430;let W=el.clientWidth||680;
@@ -1595,7 +1595,110 @@ return t=>{const w=t*2.4;SG.forEach((q,i)=>{const ph=w-i*.75;q.sg.position.z=q.z
 const lead=Math.sin(w);hd.position.y=1.05+Math.max(0,lead)*.08;hd.position.z=2.0+lead*.08;hd.rotation.y=Math.sin(t*.5)*.18;sh.position.y=1.1+Math.sin(w-3*.75)*.05;sh.position.z=-.05+Math.sin(w-4*.75)*.05;
 sh.scale.set(1+.03*Math.sin(t*1.1),1+.05*Math.sin(t*1.1+1),1+.03*Math.sin(t*1.1));BL.forEach(q=>q.m.scale.setScalar(1+.08*Math.sin(t*2+q.p)));
 SS.forEach(q=>{q.sg.rotation.x=Math.sin(t*1.7+q.p)*.25;q.sg.rotation.z=Math.cos(t*1.3+q.p)*.25;});const o=t%3.6;jw.rotation.x=o<.5?Math.sin(o/.5*Math.PI)*.4:.03;};});}
-const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug};
+// 敘利亞倉鼠：金黃色的圓滾滾倉鼠，白肚子、粉紅鼻子和小手，用後腳站著、兩手抱著一顆黑白條紋的瓜子在啃
+function buildHamster(){return piece(g=>{pBase(.75,'#2f5a3a');const C=M('#e0a25a'),Cd=M('#b87838'),Wt=M('#f6eee2'),Pk=M('#f0a8b0'),K=M('#121014');
+const[sx,st]=canvasTex(32,4);sx.fillStyle='#24222a';sx.fillRect(0,0,32,4);sx.fillStyle='#eae6dc';[2,8,13,19,24,29].forEach(x=>sx.fillRect(x,0,2,4));const Sd=M('#ffffff',{map:st});
+const bd=new THREE.Group();bd.position.set(0,.56,0);g.add(bd);
+sph(.42,C,bd,[0,.55,-.02],[1,1.12,.9]);sph(.34,Wt,bd,[0,.46,.14],[.92,1.05,.72]);sph(.24,Cd,bd,[0,.72,-.22],[1.1,.9,.6]);
+[-1,1].forEach(s=>{sph(.28,C,bd,[s*.22,.26,-.02],[.85,.8,1.05]);const f=sph(.075,Pk,bd,[s*.2,.03,.2],[1,.4,1.7]);for(let i=0;i<3;i++)sph(.025,Pk,bd,[s*.2+(i-1)*.04,.03,.33]);});
+sph(.06,Pk,bd,[0,.2,-.38]);
+const hd=new THREE.Group();hd.position.set(0,1.06,.06);bd.add(hd);
+sph(.32,C,hd,[0,0,0],[1.08,.96,.95]);sph(.12,Cd,hd,[0,.18,.12],[.7,.5,1]);
+const ck=[-1,1].map(s=>sph(.16,Wt,hd,[s*.15,-.12,.17],[1,.9,.9]));sph(.12,Wt,hd,[0,-.08,.25],[1,.8,.85]);sph(.045,Pk,hd,[0,-.02,.35],[1.2,.8,1]);
+add(new THREE.BoxGeometry(.012,.06,.012),M('#b06070'),hd,[0,-.1,.35]);
+[-1,1].forEach(s=>{sph(.07,K,hd,[s*.16,.06,.23],[1,1.05,.8]);sph(.022,BM('#ffffff'),hd,[s*.15,.09,.29]);
+const e=add(new THREE.CylinderGeometry(.11,.11,.03,14),Cd,hd,[s*.2,.24,-.04]);e.rotation.set(Math.PI/2-.2,0,s*.5);const ei=add(new THREE.CylinderGeometry(.075,.075,.035,12),Pk,hd,[s*.2,.24,-.03]);ei.rotation.set(Math.PI/2-.2,0,s*.5);
+for(let k=0;k<3;k++){const w=add(new THREE.BoxGeometry(.24,.005,.005),M('#ece4d8'),hd,[s*.18,-.04-k*.025,.3]);w.rotation.z=s*(.18-k*.18);}});
+const ER=hd.children.filter(m=>m.geometry&&m.geometry.type==='CylinderGeometry');
+const sd=new THREE.Group();sd.position.set(0,.8,.34);bd.add(sd);const sm=sph(.095,Sd,sd,[0,0,0],[.85,2.3,.55]);sm.rotation.z=.15;
+[-1,1].forEach(s=>{cyl(V(s*.24,.82,.12),V(s*.08,.76,.33),.06,.045,C,bd);sph(.05,Pk,bd,[s*.07,.77,.36],[1,.8,1]);});
+return t=>{bd.scale.y=1+.015*Math.sin(t*3);const c=t%3,nb=c<1.6;hd.rotation.x=nb?.12+Math.sin(t*22)*.05:Math.sin(t*.8)*.06;hd.rotation.y=nb?0:Math.sin(t*1.1)*.35;
+ck.forEach(m=>{const k=1+(nb?.08*Math.abs(Math.sin(t*11)):0);m.scale.set(k,.9*k,.9*k);});sd.rotation.y=nb?Math.sin(t*5)*.2:0;sd.position.y=.8+(nb?.02*Math.sin(t*22):0);
+const tw=(t%4.3)<.12?.35:0;ER.forEach((e,i)=>{e.rotation.z=(e.position.x>0?1:-1)*(.5+tw);});};});}
+// 害羞的瘦長者：比門還高、瘦到皮包骨的灰白人形，駝著背，手臂長到垂過膝蓋，手指細長；不時用兩手遮住臉，再從指縫偷看
+function buildLanky(){return piece(g=>{pBase(1,'#1e1c1a');const Sk=M('#a8a296'),Sd=M('#6e685e'),K=M('#0e0c0c'),Hr=M('#2a2622'),Nl=M('#3a342c');
+const b=new THREE.Group();b.scale.setScalar(2);b.position.y=-.56;g.add(b);
+const leg=s=>{const H=V(s*.24,4.3,-.05),Kn=V(s*.32,2.45,.2),A=V(s*.26,.8,-.02);cyl(H,Kn,.16,.11,Sk,b);sph(.13,Sd,b,[Kn.x,Kn.y,Kn.z]);cyl(Kn,A,.11,.075,Sk,b);sph(.09,Sk,b,[A.x,A.y,A.z]);
+sph(.12,Sk,b,[s*.25,.62,.12],[.75,.35,1.9]);for(let i=0;i<4;i++)cyl(V(s*.22+(i-1.5)*.05,.62,.32),V(s*.22+(i-1.5)*.07,.58,.5),.025,.018,Sk,b);};leg(-1);leg(1);
+sph(.34,Sk,b,[0,4.35,-.05],[1,.6,.75]);
+const sp=new THREE.Group();sp.position.set(0,4.35,-.05);b.add(sp);
+cyl(V(0,0,0),V(0,.75,.18),.2,.17,Sk,sp);cyl(V(0,.7,.17),V(0,1.45,.5),.24,.36,Sk,sp);sph(.4,Sk,sp,[0,1.45,.55],[1.05,.85,.72]);
+for(let i=0;i<5;i++){const y=.85+i*.14,r=.27+i*.022;const rb=add(new THREE.TorusGeometry(r,.022,4,14,Math.PI*.9),Sd,sp,[0,y,.27+i*.06]);rb.rotation.set(Math.PI/2-.3,0,Math.PI*.05);rb.scale.set(1,.75,1);}
+sph(.04,Sd,sp,[0,.5,.36]);
+const SH=[-1,1].map(s=>V(s*.46,1.62,.55));SH.forEach(p=>sph(.13,Sk,sp,[p.x,p.y,p.z]));
+cyl(V(0,1.65,.6),V(0,1.82,1.02),.12,.1,Sk,sp);
+const hd=new THREE.Group();hd.position.set(0,1.92,1.12);sp.add(hd);
+hd.scale.setScalar(1.35);sph(.3,Sk,hd,[0,.05,0],[.82,1.15,.95]);sph(.2,Sk,hd,[0,-.2,.06],[.8,.7,.85]);
+[-1,1].forEach(s=>{sph(.08,K,hd,[s*.11,.1,.24],[1,1.15,.5]);sph(.016,BM('#d8d0c0'),hd,[s*.11,.09,.27]);sph(.05,Sd,hd,[s*.24,.0,.02],[.4,1,.7]);});
+sph(.07,K,hd,[0,-.22,.25],[1.2,.35,.4]);for(let i=0;i<5;i++)add(new THREE.BoxGeometry(.022,.035,.01),M('#c8c0a8'),hd,[-.05+i*.025,-.2,.28]);
+for(let i=0;i<7;i++){const a=-1.3+i*.45,r0=V(Math.sin(a)*.2,.3,-Math.cos(a)*.18-.02),L=.6+((i*37)%5)*.12;add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([r0,r0.clone().add(V(Math.sin(a)*.06,-.25,-.06)),r0.clone().add(V(Math.sin(a)*.1,-L,-.05))]),6,.01,3,false),Hr,hd);}
+const L1=1.5,L2=1.5;const ARM=SH.map((S,k)=>{const s=k?1:-1,u=new THREE.Group(),f=new THREE.Group(),h=new THREE.Group();sp.add(u,f,h);
+cyl(V(0,0,0),V(0,-L1,0),.12,.09,Sk,u);sph(.1,Sd,f,[0,0,0]);cyl(V(0,0,0),V(0,-L2,0),.09,.065,Sk,f);h.scale.setScalar(1.3);
+sph(.09,Sk,h,[0,-.08,0],[1,1.5,.5]);for(let i=0;i<4;i++){const x=(i-1.5)*.045,ln=.42+(i===1||i===2?.06:0);const p=[V(x,-.18,0),V(x*1.6,-.18-ln*.5,.05),V(x*2,-.18-ln,-.02)];add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),6,.018,4,false),Sk,h);sph(.02,Nl,h,[p[2].x,p[2].y,p[2].z]);}
+const th=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(s*-.06,-.12,.04),V(s*-.14,-.3,.08),V(s*-.16,-.45,.05)]),5,.018,4,false),Sk,h);
+return{S,s,u,f,h};});
+const D=V(0,-1,0),tmp=V(0,0,0);
+const ik=(A,T,pole)=>{const S=A.S,d0=T.clone().sub(S),d=Math.min(L1+L2-.02,Math.max(.3,d0.length())),u=d0.normalize(),a=(L1*L1-L2*L2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,L1*L1-a*a));
+const pp=pole.clone().sub(u.clone().multiplyScalar(pole.dot(u))).normalize(),E=S.clone().add(u.clone().multiplyScalar(a)).add(pp.multiplyScalar(hh)),H=S.clone().add(u.clone().multiplyScalar(d));
+A.u.position.copy(S);A.u.quaternion.setFromUnitVectors(D,E.clone().sub(S).normalize());A.f.position.copy(E);const fd=H.clone().sub(E).normalize();A.f.quaternion.setFromUnitVectors(D,fd);A.h.position.copy(H);A.h.quaternion.setFromUnitVectors(D,fd);};
+const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+return t=>{const c=t%10;let k=c<3.5?0:c<4.3?ss((c-3.5)/.8):c<7.2?1:c<8.2?1-ss((c-7.2)/1):0;const pk=c>5.2&&c<6.3?Math.sin((c-5.2)/1.1*Math.PI):0;
+sp.rotation.x=.42+k*.12+Math.sin(t*.5)*.03;b.rotation.z=Math.sin(t*.45)*.02;hd.rotation.z=(1-k)*Math.sin(t*.6)*.22;hd.rotation.y=k*.35*(1-pk)+(1-k)*Math.sin(t*.37)*.2;hd.rotation.x=-.55+k*.2;
+ARM.forEach(A=>{const s=A.s,rest=V(s*.75,-1.1+Math.sin(t*.9+s)*.05,1.05),face=V(s*(.12+pk*.2),2.0+pk*.03,1.75);tmp.copy(rest).lerp(face,k);ik(A,tmp,V(s*1,-.7+k*.2,-.3+k*.1));});};});}
+// 吞食者：漆黑的細長人形，仰著一張拉長的白色骷髏臉，嘴巴裂開到胸口、滿口尖牙，血從嘴角流下；兩隻長手高舉，手指像枯枝
+function buildDevourer(){return piece(g=>{pBase(1,'#2a0808');let _s=37;const rr=()=>{_s=(_s*9301+49297)%233280;return _s/233280;};
+const K=M('#0a080a'),K2=M('#1a1218'),Wf=M('#ece6da'),Th=M('#f4f0e4'),Bl=M('#b01420',{e:'#500008'}),Gm=M('#7a0c14',{e:'#300004'}),Vd=BM('#020102');
+const b=new THREE.Group();g.add(b);
+[-1,1].forEach(s=>{cyl(V(s*.25,2.4,0),V(s*.3,1.35,.12),.2,.13,K,b);cyl(V(s*.3,1.35,.12),V(s*.26,.66,0),.13,.08,K,b);for(let i=0;i<3;i++)cyl(V(s*.26,.66,.02),V(s*(.2+i*.08),.58,.3+(i%2)*.06),.05,.015,K,b);});
+add(new THREE.LatheGeometry([[.34,2.2],[.5,2.5],[.52,3.0],[.62,3.6],[.78,4.2],[.82,4.5],[.6,4.8],[.3,5.0],[.18,5.2]].map(q=>new THREE.Vector2(q[0],q[1])),Math.round(16*Q)+6),K,b,null,[1,1,.7]);
+for(let i=0;i<10;i++){const a=rr()*6.28,y=2.3+rr()*2.3;const sl=add(new THREE.BoxGeometry(.05,.3+rr()*.3,.02),K2,b,[Math.sin(a)*.55,y,Math.cos(a)*.42]);sl.rotation.set(rr()-.5,a,rr()-.5);}
+const gl=new THREE.Group();gl.position.set(0,3.3,.36);b.add(gl);sph(.34,Vd,gl,[0,.9,0],[.8,2.9,.35]);
+const LT=[];for(let i=0;i<9;i++){const a=(i/8-.5)*2.2,c=add(new THREE.ConeGeometry(.045,.22,4),Th,gl,[Math.sin(a)*.27,.05+Math.pow(Math.abs(Math.sin(a)),2)*.28,.08]);LT.push(c);}
+add(new THREE.TorusGeometry(.28,.04,4,16,Math.PI),Gm,gl,[0,.12,.07]).rotation.z=Math.PI;
+for(let i=0;i<6;i++){const x=(rr()-.5)*.5,y=.3+rr()*1.2,l=.2+rr()*.5;add(new THREE.BoxGeometry(.025,l,.02),Bl,gl,[x,y-l/2,.12]);}
+const hd=new THREE.Group();hd.position.set(0,5.0,.25);hd.scale.setScalar(1.35);b.add(hd);
+sph(.42,Wf,hd,[0,.55,0],[.85,1.65,.7]);
+[-1,1].forEach(s=>{sph(.1,Vd,hd,[s*.17,1.12,.24],[1.1,1.6,.5]);add(new THREE.BoxGeometry(.03,.5,.02),Bl,hd,[s*.17,.82,.27]);});
+const mo=new THREE.Group();mo.position.set(0,.55,.22);hd.add(mo);const mv=sph(.24,Vd,mo,[0,-.15,.02],[1,2.6,.4]);
+const UT=[];for(let i=0;i<9;i++){const a=(i/8-.5)*2.4,c=add(new THREE.ConeGeometry(.04,.2,4),Th,mo,[Math.sin(a)*.22,.38-Math.pow(Math.abs(Math.sin(a)),2)*.25,.07]);c.rotation.z=Math.PI+Math.sin(a)*.6;UT.push(c);}
+for(let i=0;i<8;i++){const y=-.7+i*.13;[-1,1].forEach(s=>{const c=add(new THREE.ConeGeometry(.03,.16,4),Th,mo,[s*.22,y,.06]);c.rotation.z=s*Math.PI/2;});}
+[-1,1].forEach(s=>add(new THREE.BoxGeometry(.04,.9,.02),Bl,mo,[s*.27,-.45,.06]));
+const DR=[];for(let i=0;i<4;i++){const d=sph(.045,Bl,b,[(rr()-.5)*.4,3.2,.5],[1,1.7,1]);DR.push({d,x:d.position.x,p:rr()*3});}
+const ARM=[-1,1].map(s=>{const sh=V(s*.72,4.5,0),el=V(s*1.55,3.65,.2),wr=V(s*1.75,5.4,.35);const ar=new THREE.Group();ar.position.copy(sh);b.add(ar);
+const L=p=>p.clone().sub(sh);cyl(V(0,0,0),L(el),.17,.11,K,ar);sph(.12,K,ar,L(el).toArray());cyl(L(el),L(wr),.11,.07,K,ar);sph(.1,K,ar,L(wr).toArray());
+const hn=new THREE.Group();hn.position.copy(L(wr));ar.add(hn);const F=[];for(let i=0;i<4;i++){const a=(i-1.5)*.38+s*.15,f=new THREE.Group();f.rotation.z=-a;hn.add(f);const l1=.55+rr()*.25,l2=.4+rr()*.2;
+cyl(V(0,0,0),V(0,l1,.05),.05,.03,K,f);const j=new THREE.Group();j.position.set(0,l1,.05);f.add(j);cyl(V(0,0,0),V(s*-.08,l2,.08),.03,.008,K,j);F.push(j);}
+const tb=new THREE.Group();tb.rotation.z=s*1.2;hn.add(tb);cyl(V(0,0,0),V(0,.45,.08),.045,.01,K,tb);return{ar,F,s};});
+const pl=new THREE.PointLight('#ff2a2a',.8,6,1.5);pl.position.set(0,4.5,1.6);b.add(pl);
+return t=>{const c=t%5,o=c<1.2?Math.sin(c/1.2*Math.PI):0;mo.scale.set(1+o*.1,1+o*.22,1);mo.position.y=.55-o*.1;gl.scale.y=1+o*.08;
+hd.rotation.x=-.35-o*.15+Math.sin(t*.7)*.04;hd.rotation.z=Math.sin(t*.5)*.07+(o>0?Math.sin(t*30)*.02*o:0);b.rotation.y=Math.sin(t*.35)*.08;
+ARM.forEach(A=>{A.ar.rotation.z=A.s*(Math.sin(t*.8+A.s)*.06-o*.1);A.ar.rotation.x=Math.sin(t*.6)*.05;A.F.forEach((j,i)=>j.rotation.x=.3+Math.sin(t*1.6+i)*.25+o*.4);});
+pl.intensity=.7+o*.8+.15*Math.sin(t*3);DR.forEach(q=>{const k=((t+q.p)%2.5)/2.5;q.d.position.y=3.2-k*k*2.2;q.d.visible=k<.95;});};});}
+// 肉體變異的乳牛：黑白花紋的乳牛，整顆頭從中間裂成四片肉瓣，裡面是一圈圈尖牙和鮮紅的肉，肉瓣會慢慢張開又闔上
+function buildCow(){return piece(g=>{pBase(1,'#1e1a10');let _s=41;const rr=()=>{_s=(_s*9301+49297)%233280;return _s/233280;};
+const[hx,ht]=canvasTex(128,64);hx.fillStyle='#f2efe8';hx.fillRect(0,0,128,64);hx.fillStyle='#16141a';
+for(let i=0;i<9;i++){const cx=rr()*128,cy=rr()*64,r=6+rr()*12;hx.beginPath();for(let k=0;k<=14;k++){const a=k/14*6.28,rad=r*(.7+.5*Math.sin(a*3+i)*.6+rr()*.25);hx.lineTo(cx+Math.cos(a)*rad*1.3,cy+Math.sin(a)*rad);}hx.fill();}
+const Hd=M('#ffffff',{map:ht}),Wt=M('#f2efe8'),Bk=M('#16141a'),Hf=M('#2a2420'),Pk=M('#e8a8a0'),Fl=M('#c0283a',{e:'#3a0408'}),Fd=M('#6a0a18',{e:'#200004'}),Th=M('#f0ead0'),Ey=M('#e8e0c0',{e:'#302810'});
+const b=new THREE.Group();g.add(b);
+const bod=new THREE.Group();bod.position.set(0,2.45,-.25);b.add(bod);sph(1,Hd,bod,[0,0,0],[.78,.78,1.55]);sph(.7,Hd,bod,[0,.05,1.05],[.95,.95,.8]);
+sph(.32,Pk,bod,[0,-.68,-.55],[1,.6,1.1]);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(q=>sph(.05,Pk,bod,[q[0]*.12,-.9,-.55+q[1]*.13],[1,1.6,1]));
+[[-1,1],[1,1],[-1,-1],[1,-1]].forEach(q=>{const x=q[0]*.45,z=q[1]*1.05-.25,Kn=V(x,1.15,z+(q[1]>0?.08:-.08));cyl(V(x,2.1,z),Kn,.2,.13,Hd,b);sph(.13,Wt,b,Kn.toArray());cyl(Kn,V(x,.72,z),.12,.11,Wt,b);cyl(V(x,.72,z),V(x,.58,z+.03),.14,.15,Hf,b);});
+const tl=new THREE.Group();tl.position.set(0,2.85,-1.75);b.add(tl);add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0,0,0),V(0,-.5,-.15),V(0,-1.2,-.12)]),8,.04,4,false),Wt,tl);sph(.1,Bk,tl,[0,-1.28,-.12],[1,1.8,1]);
+cyl(V(0,2.75,.95),V(0,2.7,1.85),.5,.4,Hd,b);sph(.28,Pk,b,[0,2.15,1.25],[.8,1.2,.8]);
+const hd=new THREE.Group();hd.position.set(0,2.7,2.0);hd.scale.setScalar(1.6);b.add(hd);sph(.42,Fd,hd,[0,0,.05],[1,1,.6]);
+const RT=[];for(let r=0;r<2;r++){const n=10-r*3,R=.3-r*.12;for(let i=0;i<n;i++){const a=i/n*6.28,c=add(new THREE.ConeGeometry(.035,.14,4),Th,hd,[Math.cos(a)*R,Math.sin(a)*R,.18+r*.04]);c.rotation.set(0,0,a+Math.PI/2);c.rotateX(-.9);}}
+sph(.1,BM('#1a0204'),hd,[0,0,.2],[1,1,.4]);
+const PT=[];for(let i=0;i<4;i++){const pv=new THREE.Group();pv.rotation.z=i*Math.PI/2+Math.PI/4;hd.add(pv);const hg=new THREE.Group();hg.position.y=.3;pv.add(hg);
+sph(.42,Hd,hg,[0,.02,.4],[.5,.14,1.05]);sph(.38,Fl,hg,[0,-.04,.4],[.45,.1,1]);
+for(let k=0;k<5;k++){[-1,1].forEach(s=>{const c=add(new THREE.ConeGeometry(.03,.13,4),Th,hg,[s*.17*Math.sin(.4+k*.5),-.08,.1+k*.15]);c.rotation.x=Math.PI;});}
+const vv=add(new THREE.BoxGeometry(.03,.012,.5),Fd,hg,[0,-.1,.4]);
+if(i===0){[-1,1].forEach(s=>{const e=sph(.12,Hd,hg,[s*.26,.05,.15],[1.3,.4,.8]);e.rotation.z=s*.4;sph(.065,Ey,hg,[s*.12,.06,.55],[1,.6,1]);sph(.03,Bk,hg,[s*.12,.09,.57],[1,.5,1]);const hn=add(new THREE.ConeGeometry(.05,.22,6),Th,hg,[s*.15,.12,.12]);hn.rotation.set(-.6,0,-s*.5);});}
+if(i===2)sph(.1,Bk,hg,[0,.06,.75],[1.4,.4,.7]);PT.push({hg,p:rr()*6});}
+const DR=[];for(let i=0;i<3;i++){const d=sph(.04,Fl,hd,[(rr()-.5)*.4,-.4,.5],[1,1.8,1]);DR.push({d,p:rr()*3});}
+return t=>{const c=t%6;const op=c<1.2?.35+.9*Math.sin(c/1.2*Math.PI/2):c<3.5?1.25+Math.sin(t*9)*.05:c<4.5?1.25-.9*((c-3.5)/1):.35+Math.sin(t*1.3)*.05;
+PT.forEach(q=>{q.hg.rotation.x=-op-Math.sin(t*2.3+q.p)*.06;});hd.rotation.x=.15+Math.sin(t*.6)*.08;hd.rotation.y=Math.sin(t*.45)*.2;hd.rotation.z=Math.sin(t*.8)*.1;
+bod.scale.y=1+.02*Math.sin(t*1.6);tl.rotation.z=Math.sin(t*1.7)*.35;tl.rotation.x=Math.sin(t*1.1)*.1;DR.forEach(q=>{const k=((t+q.p)%2)/2;q.d.position.y=-.4-k*k*1.7;q.d.visible=k<.9;});};});}
+const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow};
 // ===== 棋子擺位 =====
 const FS=.55,FG=ROOM.figs||{t:[1.5,.8,.8],m:[2.4,-1.2,.9]};
 const tFig=buildT(),mFig=buildM();
@@ -1648,22 +1751,24 @@ crow:{name:'烏鴉',hp:4,sk:{偵查:70,叼取:65,格鬥:35,閃避:65},atk:'啄',
 rat:{name:'老鼠',hp:3,sk:{聆聽:65,鑽縫:75,格鬥:30,閃避:70},atk:'咬',dmg:'1d2'},
 owl:{name:'白色貓頭鷹',hp:4,sk:{偵查:80,聆聽:75,叼取:55,格鬥:35,閃避:60},atk:'抓',dmg:'1d2'},
 woman:{name:'受傷的女子',hp:8,cur:4,human:1,sk:{偵查:45,聆聽:50,急救:60,說服:45,心理學:50,閃避:35,格鬥:25},atk:'推開',dmg:'1d2'},
-man:{name:'受傷的男子',hp:10,cur:5,human:1,sk:{偵查:45,鎖匠:50,格鬥:50,閃避:40,射擊:40,急救:30},atk:'揮拳',dmg:'1d3'}};
+man:{name:'受傷的男子',hp:10,cur:5,human:1,sk:{偵查:45,鎖匠:50,格鬥:50,閃避:40,射擊:40,急救:30},atk:'揮拳',dmg:'1d3'},
+hamster:{name:'敘利亞倉鼠',hp:3,luck:1,sk:{幸運:85,鑽縫:70,聆聽:60,格鬥:20,閃避:70},atk:'咬',dmg:'1d2'}};
 const MON={shadow:{name:'影子人',hp:9,atk:45,dmg:'1d4',san:['0','1d4']},doll:{name:'會動的人偶',hp:6,atk:40,dmg:'1d3',san:['0','1d3']},
 drowned:{name:'溺死者',hp:12,atk:50,dmg:'1d6',san:['1','1d6']},tentacle:{name:'深淵觸手',hp:15,atk:55,dmg:'1d6',armor:1,attacks:2,san:['1','1d8']},
 cultist:{name:'黃袍邪教徒',hp:10,atk:50,dmg:'1d6',san:['0','1d3']},deer:{name:'菌化的鹿',hp:11,atk:45,dmg:'1d6',san:['1','1d4']},ghost:{name:'幽靈',hp:8,atk:40,dmg:'1d4',armor:2,san:['1','1d6']},
 fly:{name:'腫脹的巨蠅',hp:12,atk:45,dmg:'1d6',san:['1','1d6']},armor:{name:'生鏽的鎧甲',hp:14,atk:50,dmg:'1d8',armor:2,san:['0','1d6']},
 angler:{name:'燈籠魚頭的漁夫',hp:13,atk:55,dmg:'1d8',san:['1','1d6']},burning:{name:'燃燒的男人',hp:11,atk:50,dmg:'1d6',san:['1','1d6']},
-skinless:{name:'無皮者',hp:12,atk:50,dmg:'1d6',san:['1','1d6']},alien:{name:'外星軟體異形',hp:10,atk:50,dmg:'1d4',attacks:2,san:['1','1d8']},skullslug:{name:'骷髏頭骨蛞蝓',hp:14,atk:45,dmg:'1d8',armor:1,san:['1','1d6']}};
+skinless:{name:'無皮者',hp:12,atk:50,dmg:'1d6',san:['1','1d6']},alien:{name:'外星軟體異形',hp:10,atk:50,dmg:'1d4',attacks:2,san:['1','1d8']},skullslug:{name:'骷髏頭骨蛞蝓',hp:14,atk:45,dmg:'1d8',armor:1,san:['1','1d6']},
+lanky:{name:'害羞的瘦長者',hp:12,atk:40,dmg:'1d8',san:['1','1d6']},devourer:{name:'吞食者',hp:16,atk:55,dmg:'1d8',san:['1','1d10']},cow:{name:'肉體變異的乳牛',hp:16,atk:45,dmg:'1d8',armor:1,san:['1','1d6']}};
 const WP=Object.assign({'武士刀':'1d8','日本刀':'1d8','斧':'1d8','刀':'1d6','球棒':'1d6','鐵管':'1d6','撬棍':'1d6','鏟':'1d6','鍬':'1d6','手電筒':'1d4','燭台':'1d4','手杖':'1d4','匕首':'1d4','剪刀':'1d4','手槍':{dmg:'1d10',sk:'射擊'},'左輪':{dmg:'1d10',sk:'射擊'},'獵槍':{dmg:'2d6',sk:'射擊'}},RUN.weapons||{},ROOM.weapons||{});
 const WK=Object.keys(WP).sort((a,b)=>b.length-a.length);
-const G0=JSON.stringify(Object.assign({inv:[],clues:[],night:0,pc:DEFPC,note:''},ROOM.state||{},{cleared:false,over:false,timeup:false,who:0}));
+const G0=JSON.stringify(Object.assign({inv:[],clues:[],night:0,pc:DEFPC,note:''},ROOM.state||{},{cleared:false,over:false,timeup:false,who:0,luck:0}));
 const HS=ROOM.hs||[];
 const TALK=Object.assign({early:['……'],mid:[],late:[],low:[],done:[]},ROOM.talk||{});
 const EV=ROOM.events||{};
 const SAY={tok:['主人，請看這個。','找到了。','果然藏著東西。'],tf:['……抱歉，我什麼也沒看出來。','再給我一點時間就好。'],mok:['不愧是主人。','主人的眼光真好。'],mf:['沒關係，換我試試看吧？','主人別急，我們慢慢來。'],bad:['主人，請待在我身後。','……主人，您還好嗎？'],
 aok:['{n}，好孩子！','做得好，{n}！','{n}真聰明呢。'],af:['{n}也不知道呢……','沒關係的，{n}。'],hit:['主人！','……還撐得住。','不准碰主人！'],win:['……結束了。主人沒受傷吧？','呼……我們贏了。'],hok:['謝謝您，{n}。','{n}，幫了大忙。','做得很好，{n}。'],hf:['別勉強，{n}，傷口會裂開的。','沒關係，{n}，換我們來。']};
-const LEAVE={dog:'{n}受了重傷，嗚咽著逃走了……',crow:'{n}受了重傷，拍著翅膀飛走了……',rat:'{n}受了重傷，吱吱叫著鑽進牆縫裡不見了……',owl:'{n}受了重傷，無聲地拍著白色的翅膀飛走了……',woman:'{n}撐不下去了，我們只好讓她躲在安全的角落等待救援……',man:'{n}傷得太重，倒下後站不起來，只能先讓他留在這裡……'};
+const LEAVE={dog:'{n}受了重傷，嗚咽著逃走了……',crow:'{n}受了重傷，拍著翅膀飛走了……',rat:'{n}受了重傷，吱吱叫著鑽進牆縫裡不見了……',owl:'{n}受了重傷，無聲地拍著白色的翅膀飛走了……',woman:'{n}撐不下去了，我們只好讓她躲在安全的角落等待救援……',man:'{n}傷得太重，倒下後站不起來，只能先讓他留在這裡……',hamster:'{n}受了重傷，抱著瓜子鑽進角落的縫隙裡不見了……'};
 const fm=(s,n)=>s.replace(/\{n\}/g,n);
 let G,AST={},sel=null,busy=false,FT=null,pendM=null,AM={},aIdx=0;
 const AS=a=>AST[a.key]||(AST[a.key]={done:false,fail:{},pushed:{}});
@@ -1672,6 +1777,7 @@ const any=v=>(Array.isArray(v)?v:[v]).some(has);
 const reqOK=a=>!a.req||any(a.req);
 const isAuto=a=>a.auto===true||(typeof a.auto==='string'||Array.isArray(a.auto))&&any(a.auto);
 const PC=()=>G.pc[G.who]||G.pc[0];
+const luckP=()=>G.pc.find(p=>p.ally&&ALLY[p.kind]&&ALLY[p.kind].luck&&p.hp>0);
 const HUM=()=>G.pc.filter(p=>!p.ally);
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const canSk=(p,a)=>!p.ally||p.sk[a.sk]!=null||isAuto(a);
@@ -1758,16 +1864,16 @@ if(how==='win'){log(m.die||`${m.name}倒下了，化成一縷黑煙消散……`
 else{log(m.fleeT||'我們拉開距離逃開了。那東西沒有追上來……但牠還在這裡。','narr');if(a){const st=AS(a);st.done=false;st.fail={};st.pushed={};}tickNight();}
 checkOver();render();}
 // ===== 調查行動 =====
-function doAct(h,a,push){if(busy||G.cleared||G.over||FT)return;const pc=PC();
+function doAct(h,a,push,lucky){if(busy||G.cleared||G.over||FT)return;const pc=PC();
 if(isAuto(a)){log(`${pc.name}｜${a.k}（不需要擲骰）`,'roll');finish(h,a,'great',pc,false);return;}
 const s0=skillOf(pc,a),s=a.diff==='hard'?Math.floor(s0/2):a.diff==='extreme'?Math.floor(s0/5):s0,r=roll(100),lv=level(r,s);busy=true;render();
-showDice(r,a.sk,s,lv,()=>{busy=false;log(`${pc.name}｜${a.sk} ${s}% → 擲出 ${r}　${lv.n}${push?'（孤注一擲）':''}`,'roll');let t=lv.t;if(push&&t==='fail')t='bad';finish(h,a,t,pc,push);});}
-function finish(h,a,t,pc,push){const st=AS(a);G.push=null;
+showDice(r,a.sk,s,lv,()=>{busy=false;log(`${pc.name}｜${a.sk} ${s}% → 擲出 ${r}　${lv.n}${push?'（孤注一擲）':lucky?'（好運瓜子）':''}`,'roll');let t=lv.t;if(push&&t==='fail')t='bad';finish(h,a,t,pc,push,lucky);});}
+function finish(h,a,t,pc,push,lucky){const st=AS(a);G.push=null;
 if(t==='great'||t==='ok')st.done=true;else if(!a.retry){st.fail[pc.id]=true;if(push)st.pushed[pc.id]=true;else if(t==='fail')G.push={h,a,pc:pc.id};}
 const o=a.r[t]||(t==='great'?a.r.ok:t==='bad'?a.r.fail:null)||a.r.ok;log(o.t,'narr');applyO(o,pc,a);
 if(o.say)say(o.say);else if(!(a.exit&&st.done)&&!o.ally&&!o.monster&&(t==='bad'||Math.random()<.65)){if(pc.ally){const hu=ALLY[pc.kind]&&ALLY[pc.kind].human;say(fm(pickR(t==='great'||t==='ok'?(hu?SAY.hok:SAY.aok):(hu?SAY.hf:SAY.af)),pc.name));}else{const k=t==='bad'?'bad':pc.id==='t'?(t==='fail'?'tf':'tok'):(t==='fail'?'mf':'mok');say(pickR(SAY[k]));}}
 if(a.exit&&st.done)clearRoom();
-tickNight();checkOver();
+if(!lucky)tickNight();checkOver();
 if(o.ally&&!G.over)addAlly(o.ally);
 const mon=o.monster||pendM;pendM=null;render();
 if(mon&&!G.over&&!G.cleared)startFight(mon,o.monster?a:null);}
@@ -1779,7 +1885,7 @@ const where=()=>`${RUN.title}・${ROOM.name}（第 ${RUN.no}/${RUN.total} 間）
 function send(s){if(typeof sendPrompt==='function')sendPrompt(s);else{if(navigator.clipboard)navigator.clipboard.writeText(s);log('（已複製目前進度，貼給特蕾西婭就能繼續）','roll');}}
 // ===== 畫面 =====
 function render(){const pc=PC(),lim=RUN.limit,n=G.night,fillN=lim?Math.min(12,Math.round(n/lim*12)):Math.min(12,n);
-$('pcs').innerHTML=G.pc.map((p,i)=>`<button class="card${i===G.who?' on':''}${p.ally?' ally':''}" data-i="${i}" aria-pressed="${i===G.who}" ${FT?'disabled':''}><b>${p.ally?`<i class="ti ti-${({crow:'feather',owl:'feather',rat:'mouse',woman:'user',man:'user'})[p.kind]||'paw'}" aria-hidden="true"></i> `:''}${p.name}</b>${i===G.who?'<span class="tag">行動中</span>':''}<br><i class="ti ti-heart" aria-hidden="true"></i> HP ${p.hp}/${p.hpM}${p.ally?'':`　<i class="ti ti-brain" aria-hidden="true"></i> SAN ${p.san}`}</button>`).join('')
+$('pcs').innerHTML=G.pc.map((p,i)=>`<button class="card${i===G.who?' on':''}${p.ally?' ally':''}" data-i="${i}" aria-pressed="${i===G.who}" ${FT?'disabled':''}><b>${p.ally?`<i class="ti ti-${({crow:'feather',owl:'feather',rat:'mouse',hamster:'clover',woman:'user',man:'user'})[p.kind]||'paw'}" aria-hidden="true"></i> `:''}${p.name}</b>${i===G.who?'<span class="tag">行動中</span>':''}<br><i class="ti ti-heart" aria-hidden="true"></i> HP ${p.hp}/${p.hpM}${p.ally?'':`　<i class="ti ti-brain" aria-hidden="true"></i> SAN ${p.san}`}</button>`).join('')
 +`<div class="card night${lim&&lim-n<=5?' warn':''}"><b><i class="ti ti-${RUN.clockIcon||'moon'}" aria-hidden="true"></i> ${CK} ${n}${lim?' / '+lim:''}</b><br>${'■'.repeat(fillN)}${'□'.repeat(12-fillN)}</div>`;
 document.querySelectorAll('#pcs [data-i]').forEach(b=>b.onclick=()=>{if(FT)return;G.who=+b.dataset.i;render();});
 let h='';
@@ -1795,7 +1901,8 @@ h=`<div class="ph"><b><i class="ti ti-skull" aria-hidden="true"></i> 戰鬥：${
 else if(sel){const acts=sel.acts.map((a,i)=>{const why=canDo(a,pc);if(why===null)return '';const s0=skillOf(pc,a),lab=isAuto(a)?'不需擲骰':`${a.sk} ${a.diff==='hard'?Math.floor(s0/2)+'%（困難）':a.diff==='extreme'?Math.floor(s0/5)+'%（極難）':s0+'%'}`;
 return `<button class="act" data-a="${i}" ${why||busy?'disabled':''}><i class="ti ti-${a.exit?'door':'dice-5'}" aria-hidden="true"></i> ${a.k}<small>${why||lab}</small></button>`;}).join('');
 const pu=G.push&&G.push.h===sel&&G.push.pc===pc.id?`<button id="bPush" class="act push" ${busy?'disabled':''}><i class="ti ti-flame" aria-hidden="true"></i> 孤注一擲：再試一次「${G.push.a.k}」<small>失敗的話會更糟</small></button>`:'';
-h=`<div class="ph"><b>${sel.name}</b><button id="bBack" class="mini"><i class="ti ti-arrow-left" aria-hidden="true"></i> 返回</button></div><p class="desc">${sel.desc}</p><div class="acts">${acts}${pu}</div>`;}
+const lk=luckP();const lu=lk&&G.push&&G.push.h===sel&&G.push.pc===pc.id&&!G.luck?`<button id="bLuck" class="act luck" ${busy?'disabled':''}><i class="ti ti-clover" aria-hidden="true"></i> ${lk.name}的好運：重擲「${G.push.a.k}」<small>這個房間限一次・不花${CK}・結果照常</small></button>`:'';
+h=`<div class="ph"><b>${sel.name}</b><button id="bBack" class="mini"><i class="ti ti-arrow-left" aria-hidden="true"></i> 返回</button></div><p class="desc">${sel.desc}</p><div class="acts">${acts}${lu}${pu}</div>`;}
 else h=`<p class="desc">點箱庭裡的 ? 標記，或從下面選一個地方調查。現在行動的是 <b>${pc.name}</b>，點上面的角色卡可以換人。</p><div class="acts wrap">${HS.map((x,i)=>`<button class="chip" data-h="${i}">${x.name}${exitAv(x)?' ！':hsDone(x)?' ✓':''}</button>`).join('')}</div>`;
 $('panel').innerHTML=h;
 document.querySelectorAll('#panel [data-a]').forEach(b=>b.onclick=()=>doAct(sel,sel.acts[+b.dataset.a],false));
@@ -1804,6 +1911,7 @@ document.querySelectorAll('#panel [data-w]').forEach(b=>b.onclick=()=>{if(!busy)
 document.querySelectorAll('#panel [data-k]').forEach(b=>b.onclick=()=>{if(!busy)useWeak(weakIt()[+b.dataset.k]);});
 if($('bFlee'))$('bFlee').onclick=()=>{if(!busy)flee();};
 if($('bPush'))$('bPush').onclick=()=>doAct(G.push.h,G.push.a,true);
+if($('bLuck'))$('bLuck').onclick=()=>{const lk=luckP(),q=G.push,who=G.pc.find(p=>p.id===q.pc);if(!lk||!q||busy)return;G.luck=1;log(`${lk.name}抱著瓜子跑到${who.name}腳邊，把瓜子舉高高遞了過來。好像……運氣變好了？`,'get');const st=AS(q.a);delete st.fail[q.pc];G.who=G.pc.indexOf(who);doAct(q.h,q.a,false,true);};
 if($('bBack'))$('bBack').onclick=()=>{sel=null;render();};
 if($('bRe'))$('bRe').onclick=init;
 if($('bNext'))$('bNext').onclick=()=>send(`【${ROOM.final?'調查結束':'房間完成'}】${where()} → ${EX.to||'下一個房間'}\n${state()}${ROOM.final?noteTxt():''}`);
