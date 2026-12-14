@@ -2059,7 +2059,177 @@ const cl=add(new THREE.ConeGeometry(.02,.1,5),M('#4a4a44'),f,[p.x,p.y-.05,p.z+.0
 return t=>{wb.rotation.x=-2.25+Math.sin(t*.9)*.05;wb.position.y=.5+Math.sin(t*.9)*.08;hd.rotation.y=Math.sin(t*.5)*.12;AR.forEach(q=>{q.ar.rotation.z=q.s*(Math.sin(t*1.3)*.12);q.ar.rotation.x=Math.sin(t*1.1+q.s)*.08;});
 HA.forEach(h=>{h.m.rotation.y=Math.sin(t*1.2+h.p)*.06;h.m.rotation.x=Math.sin(t*.9+h.p)*.04;});SP.forEach(c=>{c.scale.y=c.userData.h*(.75+.3*Math.sin(t*3+c.userData.p));});cu.scale.set(1+.04*Math.sin(t*2.2),1+.1*Math.sin(t*3),1+.04*Math.sin(t*2.2));cu2.scale.y=1+.12*Math.sin(t*2.6+1);
 DR.forEach(d=>{const u=d.userData,k=(t*.5+u.p)%1;d.position.set(Math.cos(u.a)*u.r*(.6+k*.6),.7+u.v*k*1.6-k*k*2.2,Math.sin(u.a)*u.r*(.6+k*.6));d.visible=k<.95;});};});}
-const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow,xiaoling:buildXiaoling,imp:buildImp,palewhale:buildPalewhale,noctis:buildNoctis};
+// 維托里奧（傳奇夥伴）：寬簷黑禮帽、灰白微捲及肩長髮、圓框紅色鏡片墨鏡、深刻皺紋、單邊耳墜；白色羅馬領、黑色立領神父襯衫、銀十字架項鍊和念珠小十字架、左胸徽章和白名牌；
+// 及小腿的長版黑色舊大衣（磨損刮痕）、銀方扣皮帶、黑色厚底皮靴；胸前斜掛皮彈帶（銀彈、聖水小瓶）、背上折疊式十字弓、腰間刻經文的銀色左輪；左手插在褲袋，右拳纏著黑檀木念珠當指虎、戴銀戒指
+// 左右以他自己為準（-x 是他的右邊）。取色：鏡片紅 #c84855、大衣 #221e1f、磨損灰 #716a64（設計圖）
+function buildVittorio(){return piece(g=>{pBase(1.12,'#2a1a1e');let _s=83;const rr=()=>{_s=(_s*9301+49297)%233280;return _s/233280;};
+const b=new THREE.Group();g.add(b);
+// 身體（腿、襯衫、大衣、手臂）放在橫向拉寬 1.25 倍的 bw 裡；頭和配件放在 b，位置用 W() 換算，形狀不會被拉歪
+const SX=1.25,bw=new THREE.Group();bw.scale.x=SX;b.add(bw);DEF=bw;const W=p=>{const q=Array.isArray(p)?p:p.toArray();return[q[0]*SX,q[1],q[2]];};
+const GS=new THREE.DataTexture(new Uint8Array([170,200,230]),3,1,THREE.LuminanceFormat);GS.minFilter=GS.magFilter=THREE.NearestFilter;GS.needsUpdate=true;
+const rep=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);return t;};
+const SKN=new THREE.MeshToonMaterial({color:'#a1958b',gradientMap:GS,side:THREE.DoubleSide}),HR=M('#a8a49f'),HRd=M('#7c7873'),K=M('#1d1a1b'),SH=M('#231f20'),PA=M('#1f1c1d'),WH=M('#ecebe6'),SV=M('#cfd1d6'),SVd=M('#8e9096'),GM=M('#4a4648'),LT=M('#3a2a22'),LTd=M('#2a1d17'),EB=M('#1a1210');
+// 大衣的舊布：底色、磨損灰的刮痕、淺一點的斑塊
+const worn=(()=>{const[c,x]=cvs(64,64);x.fillStyle='#221e1f';x.fillRect(0,0,64,64);for(let i=0;i<40;i++){x.fillStyle=rr()<.5?'rgba(53,49,48,.7)':'rgba(30,26,27,.8)';x.fillRect(Math.floor(rr()*64),Math.floor(rr()*64),2+Math.floor(rr()*5),1+Math.floor(rr()*3));}
+for(let i=0;i<16;i++){x.strokeStyle=rr()<.6?'rgba(113,106,100,.75)':'rgba(121,112,107,.5)';x.lineWidth=1;x.beginPath();const X=rr()*64,Y=rr()*64,a=rr()*6.28,l=3+rr()*9;x.moveTo(X,Y);x.lineTo(X+Math.cos(a)*l,Y+Math.sin(a)*l);x.stroke();}return rep(T(c),5,3);})();
+const CO=M('#ffffff',{map:worn}),COd=M('#2a2526'),COl=M('#161314');
+// 腿：黑長褲；黑色厚底皮靴，鞋面磨損
+[-1,1].forEach(s=>{cyl(V(s*.2,3.35,0),V(s*.22,2.0,.03),.19,.155,PA);sph(.155,PA,null,[s*.22,2.0,.03]);cyl(V(s*.22,2.0,.03),V(s*.245,1.05,0),.155,.14,PA);
+cyl(V(s*.245,1.2,0),V(s*.248,.82,.01),.15,.145,K);ring(V(s*.246,1.18,0),UP,.148,.02,COd);
+sph(.17,K,null,[s*.25,.82,.12],[.95,.62,1.75]);add(new THREE.BoxGeometry(.33,.12,.6),M('#121011'),null,[s*.25,.69,.1]);add(new THREE.BoxGeometry(.34,.025,.61),COd,null,[s*.25,.76,.1]);
+for(let k=0;k<4;k++)sph(.03,M('#4a4446'),null,[s*.25+(rr()-.5)*.16,.86+rr()*.05,.28+rr()*.08],[1.6,.4,1]);});
+// 上身：黑色立領神父襯衫、前排一列鈕扣
+const tX=[[3.1,.42],[3.6,.43],[4.2,.5],[4.6,.57],[4.85,.53],[5.0,.24]],tZ=[[3.1,.31],[3.6,.31],[4.2,.35],[4.6,.37],[4.85,.32],[5.0,.19]];
+const TB=(ph,y,d)=>[(interp(tX,y)+d)*Math.sin(ph),y,(interp(tZ,y)+d)*Math.cos(ph)];
+add(surf(64,28,(u,v)=>{const ph=-Math.PI+u*2*Math.PI,y=5.02-v*1.95;return TB(ph,y,0);}),SH);
+for(let k=0;k<7;k++){const y=4.78-k*.21;sph(.026,GM,null,TB(0,y,.012),[1,1,.5]);}
+// 皮帶與銀色方扣
+add(surf(64,3,(u,v)=>{const ph=-Math.PI+u*2*Math.PI,y=3.31-v*.12;return TB(ph,y,.018);}),K);
+const bz=interp(tZ,3.25)+.03;add(new THREE.BoxGeometry(.17,.13,.02),SV,null,[0,3.25,bz]);add(new THREE.BoxGeometry(.11,.07,.025),K,null,[.01,3.25,bz+.002]);add(new THREE.BoxGeometry(.06,.02,.03),SV,null,[-.04,3.25,bz+.006]);
+for(let k=0;k<3;k++)add(new THREE.BoxGeometry(.035,.15,.02),K,null,[...TB(.5+k*.35,3.25,.03)]).rotation.y=.5+k*.35;
+// 腰間的銀色左輪：插在皮帶右前方，握把朝左（反手拔槍），轉輪和槍管刻滿拉丁經文
+(function(){const gp=new THREE.Group();gp.position.set(...W(TB(-.5,3.2,.06)));gp.rotation.set(0,-.5,-1.25);b.add(gp);
+const lat=(()=>{const[c,x]=cvs(64,16);x.fillStyle='#d6d8dc';x.fillRect(0,0,64,16);x.fillStyle='rgba(70,72,80,.75)';for(let j=0;j<3;j++)for(let i=0;i<30;i++){if(rr()<.8)x.fillRect(1+i*2.1,2+j*5,1+Math.floor(rr()*2),2);}return T(c);})();
+const EN=M('#ffffff',{map:lat});
+add(new THREE.BoxGeometry(.06,.4,.07),EN,gp,[0,.16,0]);const cy=add(new THREE.CylinderGeometry(.06,.06,.14,8),EN,gp,[0,-.08,0]);
+add(new THREE.BoxGeometry(.05,.07,.06),SVd,gp,[0,-.18,0]);const gr=add(new THREE.BoxGeometry(.065,.22,.1),M('#2a2020'),gp,[0,-.3,-.04]);gr.rotation.x=.35;
+ring(V(0,-.2,.05),V(1,0,0),.04,.008,SVd,gp);add(new THREE.BoxGeometry(.02,.03,.02),SVd,gp,[0,.36,.04]);})();
+// 腰間的提爐（Thurible / Censer）：從皮帶左前方用三條銀鏈垂在左大腿前，爐身、鏤空的圓頂蓋、頂上一個小十字架；會微微搖晃，蓋子的孔透出紫光，裊裊升起紫色的煙
+const TH=new THREE.Group();TH.position.set(...W(TB(.38,3.22,.06)));b.add(TH);const ts=new THREE.Group();TH.add(ts);
+const TS=M('#b4b6bc'),TSd=M('#74767e'),TBr=M('#8a7440'),CL=.5,HOLE=new THREE.MeshBasicMaterial({color:'#c78cff'});
+ring(V(0,0,0),V(1,0,0),.035,.011,TSd,TH);
+for(let k=0;k<3;k++){const a=k/3*6.28+.3,P1=V(0,-.03,0),P2=V(Math.cos(a)*.105,-CL,Math.sin(a)*.105);for(let i=1;i<=12;i++)sph(.009,TSd,ts,L(P1,P2,i/12).toArray());}
+for(let i=1;i<=7;i++)sph(.008,TSd,ts,[0,-.03-i*.042,0]);
+const yb=-CL-.03;add(new THREE.SphereGeometry(.125,Math.round(20*Q)+6,8,0,Math.PI*2,Math.PI/2,Math.PI/2),TS,ts,[0,yb,0]);
+ring(V(0,yb,0),UP,.125,.014,TBr,ts);ring(V(0,yb-.06,0),UP,.108,.01,TBr,ts);add(new THREE.CylinderGeometry(.045,.07,.06,12),TSd,ts,[0,yb-.15,0]);
+add(new THREE.SphereGeometry(.118,Math.round(20*Q)+6,8,0,Math.PI*2,0,Math.PI/2),TS,ts,[0,yb+.005,0],[1,1.25,1]);
+for(let r=0;r<2;r++)for(let k=0;k<8;k++){const a=k/8*6.28+r*.4,e=.45+r*.5,rr2=.119;sph(.016,HOLE,ts,[Math.cos(a)*Math.cos(e)*rr2,yb+.005+Math.sin(e)*rr2*1.25,Math.sin(a)*Math.cos(e)*rr2],[1,1,.6]);}
+sph(.025,TSd,ts,[0,yb+.16,0]);add(new THREE.BoxGeometry(.016,.07,.016),TS,ts,[0,yb+.21,0]);add(new THREE.BoxGeometry(.05,.016,.016),TS,ts,[0,yb+.22,0]);
+const LID=new THREE.Group();LID.position.set(0,yb+.16,0);ts.add(LID);const smL=new THREE.PointLight('#a050ff',.9,2.6,1.6);smL.position.set(0,yb+.05,.05);ts.add(smL);
+// 紫色的煙：從蓋子冒出，往身體外側（左邊）斜斜飄走、邊飄邊散開變淡，不擋到胸前（放在棋子底下，不跟著提爐搖）
+const SM=[],SC=['#7a2ad0','#9a48ee','#c890ff','#8a38e0'],SMT=puffTex(),SL=3.8;
+for(let k=0;k<23;k++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:SMT,color:SC[k%4],transparent:true,depthWrite:false,opacity:0}));sp.renderOrder=12;g.add(sp);SM.push({sp,age:k/23*SL,p:null,v:rr()*6.28,d:.6+rr()*.6});}
+let smLast=null;const smW=V(0,0,0);
+// 白色羅馬領：黑色立領，喉頭一塊白
+add(surf(40,4,(u,v)=>{const ph=-Math.PI+u*2*Math.PI,y=4.98+v*.3,r=.2-.012*v;return[r*Math.sin(ph),y,r*.95*Math.cos(ph)];}),SH);
+add(surf(10,3,(u,v)=>{const ph=-.32+u*.64,y=5.06+v*.18;return[.205*Math.sin(ph),y,.205*.95*Math.cos(ph)];}),WH);
+cyl(V(0,5.1,0),V(0,5.42,-.02),.13,.125,SKN);
+// 銀色十字架項鍊、下面垂著念珠的小十字架
+for(let i=0;i<=16;i++){const t=i/16,a=(t-.5)*2,y=5.0-.62*(1-Math.abs(a)*.85),ph=a*.42;sph(.01,SV,null,TB(ph,y,.025));}
+const cross=(p,s,mt)=>{const cg=new THREE.Group();cg.position.set(...W(p));b.add(cg);add(new THREE.BoxGeometry(.04*s,.22*s,.025),mt,cg,[0,-.08*s,0]);add(new THREE.BoxGeometry(.15*s,.04*s,.025),mt,cg,[0,-.02*s,0]);return cg;};
+const CR=cross(TB(0,4.42,.045),1.25,SV);
+for(let i=0;i<9;i++)sph(.016,EB,null,TB(0,4.16-i*.042,.03));const CR2=cross(TB(0,3.78,.04),.69,SVd);
+// 左胸：圓形徽章和白色名牌
+const bp=TB(.36,4.42,.03),bd=add(new THREE.CylinderGeometry(.06,.06,.015,16),SVd,null,bp);bd.quaternion.setFromUnitVectors(UP,V(bp[0],0,bp[2]).normalize());sph(.03,M('#6a6a72'),null,TB(.36,4.42,.04),[1,1,.3]);
+const nt=add(new THREE.BoxGeometry(.15,.05,.012),WH,null,TB(.3,4.68,.03));nt.rotation.y=.3;
+// 胸前斜掛的皮彈帶：從左肩斜到右腰，上半段插銀彈、下半段一排淡藍色的聖水小瓶
+const BP=[];for(let i=0;i<=14;i++){const t=i/14;BP.push(V(...TB(.95-t*1.95,4.9-t*1.55,.045)));}
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(BP),Math.round(28*Q)+6,.045,4,false),LT);
+const bc=new THREE.CatmullRomCurve3(BP),HW=new THREE.MeshPhongMaterial({color:'#a6d8ee',emissive:'#2a5a70',specular:'#ffffff',shininess:80,transparent:true,opacity:.82});
+for(let i=0;i<11;i++){const t=.16+i*.065,p=V(...W(bc.getPoint(t))),t0=bc.getTangent(t),tg=V(t0.x*SX,t0.y,t0.z).normalize(),n=V(p.x,0,p.z).normalize(),up=new THREE.Vector3().crossVectors(tg,n).normalize();
+const it=new THREE.Group();it.position.copy(p).add(n.clone().multiplyScalar(i<5?.045:.035));it.quaternion.setFromUnitVectors(UP,up.y<0?up.negate():up);if(i<5)it.scale.setScalar(1.25);b.add(it);
+add(new THREE.BoxGeometry(.05,.05,.02),LTd,it,[0,-.02,0]);
+if(i<5){add(new THREE.CylinderGeometry(.018,.018,.1,6),M('#b08a4a'),it,[0,.04,0]);add(new THREE.ConeGeometry(.018,.05,6),SV,it,[0,.11,0]);}
+else{add(new THREE.CylinderGeometry(.025,.025,.11,8),HW,it,[0,.05,0]);add(new THREE.CylinderGeometry(.015,.015,.03,6),SV,it,[0,.12,0]);}}
+// 及小腿的長版黑色大衣：前面敞開，左邊（插口袋那一側）往後撥開；大翻領、立起的領子、袖口反摺
+const cX=[[1.3,.82],[1.9,.72],[2.5,.62],[3.0,.56],[3.5,.54],[4.0,.57],[4.5,.63],[4.78,.66],[4.95,.54],[5.08,.3]],cZ=[[1.3,.62],[1.9,.54],[2.5,.46],[3.0,.4],[3.5,.39],[4.0,.41],[4.5,.44],[4.78,.42],[4.95,.35],[5.08,.22]];
+const gR=[[1.3,.95],[2.2,.72],[3.0,.55],[3.6,.5],[4.2,.42],[4.7,.32],[5.08,.24]],gL=[[1.3,1.05],[2.2,1.0],[2.8,1.15],[3.3,1.18],[3.8,.72],[4.3,.44],[4.7,.32],[5.08,.24]];
+const cfold=(ph,y)=>y<3.2?.035*Math.sin(ph*6+1)*Math.min(1,(3.2-y)/1.4):0;
+const CP=(ph,y,dr)=>{const k=1+(dr||0);return[(interp(cX,y)+cfold(ph,y))*k*Math.sin(ph),y,(interp(cZ,y)+cfold(ph,y))*k*Math.cos(ph)];};
+const coatS=(dr,mt)=>add(surf(96,44,(u,v)=>{const y=5.08-v*3.78,a=interp(gL,y),c=interp(gR,y),ph=a+u*(2*Math.PI-a-c);return CP(ph,y,dr);}),mt);
+coatS(0,CO);coatS(-.04,COl);
+// 下襬一圈磨損的邊
+const hem=[];for(let k=0;k<=48;k++){const a=interp(gL,1.3),c=interp(gR,1.3),ph=a+k/48*(2*Math.PI-a-c);hem.push(V(...CP(ph,1.3,.004)));}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hem),60,.02,4,false),COd);
+[-1,1].forEach(s=>{const gg=s>0?gL:gR;
+add(surf(12,18,(w,v)=>{const y=4.98-v*1.06,g0=interp(gg,y),lw=.5*Math.pow(1-v,.75)*(v<.08?.6+5*v:1),ph=s*(g0+w*lw);return CP(ph,y,.045+.035*w);}),COd);
+const ed=[];for(let k=0;k<=12;k++){const y=1.32+k/12*3.6;ed.push(V(...CP(s*interp(gg,y),y,.006)));}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ed),40,.022,4,false),COd);});
+add(surf(44,4,(u,v)=>{const ph=.5+u*(2*Math.PI-1),y=4.98+v*.32,r=.33+.07*v;return[r*1.06*Math.sin(ph),y,r*.9*Math.cos(ph)];}),CO);
+// 背後開衩
+add(new THREE.BoxGeometry(.02,1.1,.01),COl,null,[0,1.85,-interp(cZ,1.85)-.012]);
+// 背上的折疊式十字弓：槍托從右腰斜到左肩，弓臂半折、從左肩後探出來，弦鬆著
+(function(){const xb=new THREE.Group();xb.position.set(.1,4.2,-.66);xb.rotation.set(-.1,0,-.42);xb.scale.setScalar(1.25);b.add(xb);const WD=M('#3a2a20'),MTL=M('#5a5a62');
+add(new THREE.BoxGeometry(.2,1.7,.14),WD,xb,[0,0,0]);add(new THREE.BoxGeometry(.11,1.45,.17),MTL,xb,[0,.14,-.01]);add(new THREE.BoxGeometry(.19,.32,.17),WD,xb,[0,-.82,0]);
+const tp=new THREE.Group();tp.position.set(0,.92,0);xb.add(tp);ring(V(0,.1,0),V(0,0,1),.07,.025,MTL,tp);
+[-1,1].forEach(s=>{const lm=new THREE.Group();lm.rotation.z=s*(Math.PI/2+.35);tp.add(lm);add(new THREE.BoxGeometry(.12,.56,.08),MTL,lm,[0,.28,0]);add(new THREE.BoxGeometry(.14,.1,.1),SVd,lm,[0,.56,0]);});
+const sA=V(Math.sin(Math.PI/2+.35)*.56,Math.cos(Math.PI/2+.35)*.56,0);add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-sA.x,sA.y,0),V(0,-.05,.02),sA]),8,.014,4,false),M('#c8c0b0'),tp);
+add(new THREE.BoxGeometry(.05,.14,.08),MTL,xb,[0,-.25,.09]);
+// 背帶
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.6,4.95,-.1),V(.42,4.6,-.5),V(-.4,3.5,-.52),V(-.6,3.1,-.1)]),Math.round(16*Q)+4,.025,4,false),LT,bw);})();
+// 手臂：右手（-x）垂下，拳頭纏著黑檀木念珠、十字架垂在指節間，戴銀戒指；左手（+x）插在褲袋
+let RCR=null;
+[-1,1].forEach(s=>{const Sh=V(s*.62,4.7,0),E=s<0?V(-.78,3.86,.02):V(.8,3.92,-.12),Wr=s<0?V(-.74,3.08,.16):V(.5,3.22,.32);
+sph(.18,CO,null,Sh.clone().add(V(-s*.02,-.03,0)).toArray(),[1.05,.95,1.15]);cyl(Sh,E,.16,.145,CO);sph(.145,CO,null,E.toArray());cyl(E,Wr,.145,.135,CO);
+const fd=Wr.clone().sub(E).normalize();ring(L(E,Wr,.82),fd,.15,.035,COd);ring(L(E,Wr,.7),fd,.152,.015,COd);
+if(s<0){const fp=Wr.clone().add(fd.clone().multiplyScalar(.14)),hn=new THREE.Group();hn.position.set(...W(fp));hn.quaternion.setFromUnitVectors(UP,V(fd.x*SX,fd.y,fd.z).normalize());b.add(hn);
+cyl(V(0,-.14,0),V(0,-.02,0),.065,.07,SKN,hn);sph(.105,SKN,hn,[0,.02,.01],[.9,1,.95]);for(let k=0;k<4;k++)sph(.032,SKN,hn,[(k-1.5)*.042,.09,.075]);sph(.04,SKN,hn,[.07,.0,.07],[1,1.3,1]);
+ring(V(-.042,.08,.07),V(0,1,0),.03,.009,SV,hn);
+for(let k=0;k<14;k++){const a=k/14*6.28;sph(.024,EB,hn,[Math.cos(a)*.115,.07+Math.sin(a*2)*.01,Math.sin(a)*.1+.01]);}
+const dp=new THREE.Group();dp.position.set(0,.06,.13);hn.add(dp);RCR=dp;for(let k=0;k<4;k++)sph(.016,EB,dp,[0,-.05-k*.04,.01]);
+const cg=new THREE.Group();cg.position.set(0,-.24,.01);dp.add(cg);add(new THREE.BoxGeometry(.03,.13,.02),SV,cg,[0,-.04,0]);add(new THREE.BoxGeometry(.09,.03,.02),SV,cg,[0,0,0]);}
+else{sph(.07,SKN,null,Wr.clone().add(fd.clone().multiplyScalar(.07)).toArray(),[.8,1,.8]);
+const pk=V(...TB(1.0,3.05,.04));add(new THREE.BoxGeometry(.2,.04,.03),PA,null,pk.toArray()).rotation.y=1.0;}});
+// 頭：灰色調的皮膚、深刻的皺紋、緊抿的嘴；寬下巴
+const hg=new THREE.Group();hg.position.set(0,5.66,0);b.add(hg);
+sph(.4,SKN,hg,[0,0,0],[.9,1,.93]);sph(.32,SKN,hg,[0,-.16,.05],[.96,.88,.86]);sph(.07,SKN,hg,[0,-.075,.35],[.62,1.35,.85]);sph(.045,SKN,hg,[0,-.15,.36],[1.2,.7,.9]);
+(function(){const W=512,Hh=360,[c,x]=cvs(W,Hh);x.lineCap='round';x.lineJoin='round';
+const ln=(w,col,pts)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(pts[0],pts[1]);for(let i=2;i<pts.length;i+=4)x.quadraticCurveTo(pts[i],pts[i+1],pts[i+2],pts[i+3]);x.stroke();};
+// 依參考圖：飽經風霜的灰色調皮膚、深刻的額紋和眉間紋、凹陷的雙頰和突出的顴骨、長直的鼻樑、很深的法令紋、往下撇的薄嘴、下巴的橫紋和鬍渣
+const sh=(X,Y,rx,ry,a,col)=>{const gr=x.createRadialGradient(X,Y,0,X,Y,Math.max(rx,ry));gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');x.save();x.translate(X,Y);x.scale(rx/Math.max(rx,ry),ry/Math.max(rx,ry));x.translate(-X,-Y);x.fillStyle=gr;x.beginPath();x.arc(X,Y,Math.max(rx,ry),0,7);x.fill();x.restore();};
+// 凹陷的臉頰、顴骨下的陰影、眼窩
+[-1,1].forEach(f=>{sh(256+f*120,236,60,46,0,'rgba(50,40,38,.42)');sh(256+f*90,178,50,22,0,'rgba(50,40,38,.3)');sh(256+f*80,146,74,40,0,'rgba(40,30,30,.35)');});
+sh(256,330,90,30,0,'rgba(60,54,52,.3)');
+// 額頭的五道皺紋（中間斷開）、眉間的豎紋
+[[18,.55],[34,.65],[50,.75],[66,.8],[80,.7]].forEach((q,k)=>{const y=q[0];ln(4,`rgba(52,40,36,${q[1]})`,[120+k*6,y+6,190,y-4,240,y+2]);ln(4,`rgba(52,40,36,${q[1]})`,[272,y+2,322,y-4,392-k*6,y+6]);});
+ln(5,'rgba(48,36,32,.8)',[240,88,236,104,242,124]);ln(5,'rgba(48,36,32,.8)',[272,88,276,104,270,124]);ln(3,'rgba(48,36,32,.6)',[256,92,255,104,256,118]);
+// 濃眉：往中間壓低，表情冷硬
+[-1,1].forEach(f=>{x.fillStyle='#6e6a66';x.beginPath();x.moveTo(256+f*20,122);x.quadraticCurveTo(256+f*70,96,256+f*150,100);x.lineTo(256+f*150,112);x.quadraticCurveTo(256+f*72,112,256+f*22,134);x.closePath();x.fill();
+// 魚尾紋、眼袋（從鏡片邊緣露出來）
+for(let k=0;k<3;k++)ln(3,'rgba(48,36,32,.6)',[256+f*168,140+k*16,256+f*184,144+k*18,256+f*196,140+k*22]);
+ln(4,'rgba(48,36,32,.6)',[256+f*50,196,256+f*96,214,256+f*148,196]);ln(3,'rgba(48,36,32,.45)',[256+f*62,210,256+f*100,226,256+f*140,212]);
+// 顴骨的弧線
+ln(3,'rgba(48,36,32,.45)',[256+f*150,200,256+f*168,236,256+f*150,270]);});
+// 長直的鼻樑、鼻翼和鼻孔
+ln(4,'rgba(70,54,48,.65)',[244,128,240,180,236,218]);ln(3,'rgba(255,240,230,.25)',[262,130,264,180,262,214]);
+x.fillStyle='rgba(40,26,24,.75)';[[240,236],[272,236]].forEach(p=>{x.beginPath();x.ellipse(p[0],p[1],8,4,0,0,7);x.fill();});[-1,1].forEach(f=>ln(4,'rgba(48,36,32,.7)',[256+f*14,218,256+f*30,226,256+f*22,240]));
+// 很深的法令紋（從鼻翼一路拉到下巴）、嘴角往下撇的紋路
+[-1,1].forEach(f=>{ln(8,'rgba(44,30,28,.85)',[256+f*32,218,256+f*70,250,256+f*74,300]);ln(4,'rgba(44,30,28,.6)',[256+f*74,300,256+f*76,326,256+f*66,350]);ln(3,'rgba(44,30,28,.5)',[256+f*96,250,256+f*104,290,256+f*96,330]);});
+// 薄而緊抿、嘴角往下撇的嘴；上唇的人中、下唇的陰影、下巴的橫紋
+ln(8,'#2a1816',[194,298,256,286,318,298]);[-1,1].forEach(f=>ln(6,'#2a1816',[256+f*62,297,256+f*70,306,256+f*74,316]));
+ln(3,'rgba(48,36,32,.55)',[250,252,249,264,252,276]);ln(3,'rgba(48,36,32,.55)',[262,252,263,264,260,276]);
+ln(4,'rgba(48,36,32,.6)',[222,314,256,322,290,314]);ln(4,'rgba(48,36,32,.6)',[228,336,256,330,284,336]);
+// 鬍渣
+x.fillStyle='rgba(62,58,56,.45)';for(let i=0;i<900;i++){const a=rr()*Math.PI,r=50+rr()*120,X=256+Math.cos(a)*r*1.25,Y=244+Math.sin(a)*r*.62;if(Y>244&&Y<358&&!(Math.abs(X-256)<34&&Y<284))x.fillRect(X,Y,2,2);}
+const t=new THREE.CanvasTexture(c),fm=new THREE.MeshToonMaterial({map:t,gradientMap:GS,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2});
+add(new THREE.SphereGeometry(.4015,48,32,Math.PI/2-.9,1.8,1.2,1.15),fm,hg,[0,0,0],[.9,1,.93]).renderOrder=2;})();
+// 圓框紅色鏡片墨鏡（全身唯一的亮色，會微微發光）
+const LENS=new THREE.MeshBasicMaterial({color:'#c84855'}),LG2=new THREE.MeshBasicMaterial({color:'#ff8a96',transparent:true,opacity:.45});
+[-1,1].forEach(s=>{const lg=new THREE.Group();lg.position.set(s*.148,-.035,.372);lg.rotation.y=s*.32;hg.add(lg);
+add(new THREE.CircleGeometry(.123,Math.round(24*Q)+8),LENS,lg);add(new THREE.CircleGeometry(.052,12),LG2,lg,[-s*.03,.03,.002]);
+add(new THREE.CircleGeometry(.018,8),new THREE.MeshBasicMaterial({color:'#ffffff'}),lg,[s*.045,.052,.004]);
+ring(V(0,0,0),V(0,0,1),.126,.012,GM,lg);
+const tp=add(new THREE.BoxGeometry(.014,.014,.3),GM,hg,[s*.345,-.01,.19]);tp.rotation.y=-s*.28;
+sph(.075,SKN,hg,[s*.36,-.05,-.02],[.5,1,.8]);});
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-.03,-.0,.392),V(0,.02,.41),V(.03,-.0,.392)]),6,.009,3,false),GM,hg);
+// 右耳的小耳墜
+const EA=new THREE.Group();EA.position.set(-.34,-.13,.2);hg.add(EA);ring(V(0,0,0),V(1,0,0),.018,.005,SV,EA);add(new THREE.OctahedronGeometry(.022,0),SV,EA,[0,-.045,0],[.7,1.4,.7]);
+// 灰白色、微捲的及肩長髮，從帽簷下垂出來
+const hR=[[-.62,.5],[-.4,.47],[-.1,.45],[.12,.44],[.22,.43]];
+add(surf(80,22,(u,v)=>{const a=1.08+u*(2*Math.PI-2.16),yb=-.6+.07*Math.sin(a*6)+.1*Math.pow(Math.cos(a/2),2)*0,y=.22+(yb-.22)*v,r=interp(hR,y)+.022*Math.sin(a*13+v*5)*v;return[r*Math.sin(a),y,r*Math.cos(a)-.03];}),HR,hg);
+for(let k=0;k<16;k++){const a=1.15+k/15*(2*Math.PI-2.3),r=.49,y=-.6+.07*Math.sin(a*6);const c=new THREE.CatmullRomCurve3([V(Math.sin(a)*r,y+.12,Math.cos(a)*r-.03),V(Math.sin(a)*(r+.05),y-.02,Math.cos(a)*(r+.05)-.03),V(Math.sin(a+.12)*(r+.02),y-.08,Math.cos(a+.12)*(r+.02)-.03)]);
+add(new THREE.TubeGeometry(c,6,.03,4,false),k%3?HR:HRd,hg);}
+[-1,1].forEach(s=>add(surf(10,10,(u,v)=>{const a=s*(.95+u*.25),y=.15-v*.5,r=.42+.03*v+.015*Math.sin(u*9+v*4);return[r*Math.sin(a),y,r*Math.cos(a)-.05];}),HRd,hg));
+// 寬簷黑色禮帽：帽簷兩側微微上翹、帽帶、帽頂中間壓出一道凹痕
+const HT=M('#2a2526'),HTd=M('#141112');const hat=new THREE.Group();hat.position.set(0,.2,-.01);hat.rotation.x=.07;hg.add(hat);
+add(new THREE.LatheGeometry([[.36,-.01],[.5,0],[.66,.02],[.76,.06],[.78,.08]].map(p=>new THREE.Vector2(p[0],p[1])),Math.round(48*Q)+8),HT,hat).scale.set(1,1,.92);
+add(new THREE.LatheGeometry([[.42,0],[.42,.07],[.41,.08],[.4,.3],[.36,.38],[.2,.42],[.06,.36],[0,.36]].map(p=>new THREE.Vector2(p[0],p[1])),Math.round(40*Q)+8),HT,hat).scale.set(1,1,.9);
+add(new THREE.CylinderGeometry(.425,.425,.075,Math.round(40*Q)+8,1,true),HTd,hat,[0,.045,0]).scale.set(1,1,.9);
+return t=>{const dt=smLast==null?0:Math.min(.1,Math.max(0,t-smLast));smLast=t;ts.rotation.z=Math.sin(t*1.5)*.14;ts.rotation.x=Math.sin(t*1.1)*.07;smL.intensity=.7+.3*Math.sin(t*3.1);
+let upd=false;SM.forEach(q=>{q.age+=dt;if(q.p==null||q.age>=SL){q.age%=SL;if(!upd){g.updateMatrixWorld(true);upd=true;}LID.getWorldPosition(smW);g.worldToLocal(smW);q.p=smW.clone();}const k=q.age/SL;
+q.sp.position.set(q.p.x+.12+Math.sin(k*5+q.v)*.14*k+Math.pow(k,.7)*1.3*q.d,q.p.y+k*2.6,q.p.z+Math.cos(k*4+q.v)*.12*k-k*.35);const sc=.16+k*.9*q.d;q.sp.scale.set(sc,sc,1);q.sp.material.opacity=Math.min(1,k*7)*Math.pow(1-k,1.2)*.6;});
+b.rotation.z=Math.sin(t*.7)*.012;b.position.y=Math.sin(t*1.4)*.006;hg.rotation.y=Math.sin(t*.4)*.14;hg.rotation.x=.03+Math.sin(t*.55)*.02;
+CR.rotation.z=Math.sin(t*1.3)*.08;CR2.rotation.z=Math.sin(t*1.6+1)*.12;if(RCR){RCR.rotation.x=Math.sin(t*1.8)*.15;RCR.rotation.z=Math.sin(t*1.3)*.1;}
+EA.rotation.x=Math.sin(t*2.2)*.2;LENS.color.setRGB(.78+.08*Math.sin(t*1.7),.28,.33);HW.emissiveIntensity=.8+.35*Math.sin(t*2);};});}
+const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow,xiaoling:buildXiaoling,imp:buildImp,palewhale:buildPalewhale,noctis:buildNoctis,vittorio:buildVittorio};
 // ===== 棋子擺位 =====
 const FS=.55,FG=ROOM.figs||{t:[1.5,.8,.8],m:[2.4,-1.2,.9]};
 const tFig=buildT(),mFig=buildM();
@@ -2156,7 +2326,25 @@ mad:'諾克提斯摀著耳朵尖叫：「好多聲音……全都在叫我的名
 down:'諾克提斯倒在地上，捕夢網的羽毛散了一地：「……抱歉，我先……休息一下……」我們只好讓她躲在安全的角落等待救援。'},
 stay:'諾克提斯吞了吞口水：「好啦好啦，我不跑就是了！」她握緊拳頭站到主人身邊。',
 bye:{bail:'……諾克提斯小姐走了呢。',hurt:'諾克提斯小姐，請好好休息。',scary:'諾克提斯小姐！……算了，她跑得真快。',mad:'諾克提斯小姐！……不行，追不上了。',down:'諾克提斯小姐……請保重。'},
-why:{bail:'開場落跑',hurt:'受傷撤退',scary:'被怪物嚇跑',mad:'發瘋離開',down:'倒下退場'}}};
+why:{bail:'開場落跑',hurt:'受傷撤退',scary:'被怪物嚇跑',mad:'發瘋離開',down:'倒下退場'}},vittorio:{name:'維托里奧',short:'維托里奧',hp:13,san:55,icon:'cross',
+sk:{偵查:55,聆聽:40,圖書館使用:20,神秘學:50,鎖匠:10,藝術鑑賞:10,說服:35,急救:50,閃避:50,心理學:40,格鬥:65,射擊:70,駕駛:30},
+guns:[{n:'用「銀彈左輪」射擊',dmg:'1d10',sk:'射擊'},{n:'用「十字弓」射擊',dmg:'1d8',sk:'射擊'}],fist:{n:'用「念珠指虎」攻擊',dmg:'1d4',sk:'格鬥'},bail:0,flee:0,
+ab:{id:'venatio',name:'Venatio Domini',icon:'flame',combat:1,dmg:'2d7+2',san:['0','1d5'],note:'戰鬥中・必定命中・傷害 2d7+2・無視護甲・他自己理智 0/1d5・整場限一次'},
+look:['保護羔羊是牧羊人的職責。','精靈女士，我還在看著妳。','銀彈還有十二發，夠用了。','我見過比這還殘酷千倍的煉獄。'],
+lookLow:['天父，請再給我一點力氣。','主，給我最後一擊的力量。','拉斐爾的聖火在我體內燃燒'],
+hello:['孩子，又見面了。真是如此地湊巧！','把門關上，接下來是我的工作。'],
+join:['神父，請不要再用那種眼神看我。','維托里奧神父，主人就拜託您了。'],
+okL:['主與我同在。','看清楚了。','下一個。'],ngL:['……嘖。','主在考驗我。'],
+ok:['身手還是一樣可怕呢。','神父，幫大忙了。'],ng:['神父也有失手的時候呢。','沒關係，換我們來。'],
+abT:['維托里奧咬開聖水瓶淋在銀彈上，低聲唸了一句拉丁文。槍聲響起，子彈拖著一道白光——','他把箭頭浸進聖水：「Venatio Domini。」箭離弦的聲音，像一聲禱告。'],
+abLine:['Venatio Domini。','以主之名，退下。','我的主，獵殺開始了。','以主之怒，燃盡罪海','拉斐爾的怒火！','你的死期到了，螻蟻。'],
+// v1.7 諾克提斯叫出低階惡魔、而他也在隊上時說的話
+impL:['……女巫，我們得好好談談。','你以為你能戰勝我嗎？低階螻蟻！','瑪門骯髒的信徒！','回去告訴路西法，我回來了！'],
+leave:{chase:'維托里奧退出空彈殼：「這裡交給你們，我去追那東西。」大衣的下襬消失在黑暗裡。',
+mad:'維托里奧跪了下來，念珠纏在指間，一遍又一遍地禱告。不管怎麼叫他，他都聽不見了。',
+down:'維托里奧倒在地上，還想撐起身子：「……別管我，去關上那扇門。」'},
+bye:{chase:'神父……請保重。',mad:'神父！……不行，他聽不見了。',down:'神父，請在這裡等我們回來。'},
+why:{chase:'追擊離開',mad:'禱告不止',down:'倒下撤退'}}};
 const MON={shadow:{name:'影子人',hp:9,atk:45,dmg:'1d4',san:['0','1d4']},doll:{name:'會動的人偶',hp:6,atk:40,dmg:'1d3',san:['0','1d3']},
 drowned:{name:'溺死者',hp:12,atk:50,dmg:'1d6',san:['1','1d6']},tentacle:{name:'深淵觸手',hp:15,atk:55,dmg:'1d6',armor:1,attacks:2,san:['1','1d8']},
 cultist:{name:'黃袍邪教徒',hp:10,atk:50,dmg:'1d6',san:['0','1d3']},deer:{name:'菌化的鹿',hp:11,atk:45,dmg:'1d6',san:['1','1d4']},ghost:{name:'幽靈',hp:8,atk:40,dmg:'1d4',armor:2,san:['1','1d6']},
@@ -2221,7 +2409,7 @@ else{d.innerHTML=`<div class="dn" style="color:${lv.c}">${pad(r)}</div><div clas
 const mistB=sk=>sk==='閃避'&&FT&&FT.m.mist?FT.m.mist:0;
 const skillOf=(pc,a)=>Math.max(0,(pc.ally&&!LG(pc)?(pc.sk[a.sk]||0):(pc.sk[a.sk]!=null?pc.sk[a.sk]:(a.base||25))+ofB(pc,a.sk))-mistB(a.sk));
 // ===== 夜色（回合）與時限 =====
-function tickNight(){G.night++;const e=EV[G.night];if(e&&!G.cleared){log(e.t,'event');flickT=1.6;if(e.san)SANP().forEach(p=>sanCheck(p,e.san));if(e.hp)HUM().forEach(p=>{p.hp=Math.max(0,p.hp-dice(e.hp));});if(e.monster&&!FT)pendM=e.monster;}
+function tickNight(){G.night++;const e=EV[G.night];if(e&&!G.cleared){log(e.t,'event');flickT=1.6;if(e.san)SANP().forEach(p=>sanCheck(p,e.san));if(e.hp)HUM().forEach(p=>{p.hp=Math.max(0,p.hp-dice(e.hp));});if(e.leave)legGo(e.leave);if(e.monster&&!FT)pendM=e.monster;}
 const lim=RUN.limit;if(lim&&!G.cleared&&!G.timeup){const left=lim-G.night;if(left===5)log(`（${CK}只剩 5 格了……）`,'event');if(left<=0){G.over=true;G.timeup=true;log(RUN.timeT||`${CK}走到了盡頭。來不及了……`,'event');}}}
 function checkOver(){if(!G.over&&HUM().some(p=>p.hp<=0||p.san<=0)){G.over=true;log('有人撐不下去了。這次的調查，到此為止。','event');}}
 function clearRoom(){G.cleared=true;door.visible=RV.show!==false;if(EX.say)say(EX.say);log(EX.log||'房間完成。','get');}
@@ -2239,7 +2427,7 @@ function applyO(o,pc,a){(o.items||[]).forEach(i=>{if(!G.inv.includes(i)){G.inv.p
 [].concat(o.clue||[]).forEach(c=>{if(!G.clues.includes(c)){G.clues.push(c);log('獲得線索：'+c,'get');}});
 if(o.hp){const v=typeof o.hp==='string'?-dice(o.hp):o.hp;tgtOf(o,pc,a,'hp').forEach(p=>{p.hp=Math.max(0,Math.min(p.hpM,p.hp+v));log(`${p!==pc&&v>0?pc.name+'幫'+p.name+'治療':p.name+' '+(v<0?'受了傷':'恢復了')}，HP ${v>0?'+':''}${v}（${p.hp}/${p.hpM}）`,'san');if(p.ally&&p.hp<=0)allyLeave(p);else if(LG(p))legCheck(p);});}
 if(o.san){if(typeof o.san==='number'){tgtOf(o,pc,a,'san').forEach(p=>{const t=p.ally&&!LG(p)?HUM()[0]:p;t.san=Math.max(0,t.san+o.san);log(`${t.name} 理智 ${o.san>0?'+':''}${o.san}`,'san');if(LG(t)&&t.san<=0)legLeave(t,'mad');});}else sanCheck(pc,o.san);}
-if(o.sanAll)SANP().forEach(p=>sanCheck(p,o.sanAll));}
+if(o.sanAll)SANP().forEach(p=>sanCheck(p,o.sanAll));if(o.leave)legGo(o.leave);}
 // ===== 夥伴 =====
 function addAlly(spec){const k=typeof spec==='string'?{kind:spec}:spec;if(LEG[k.kind])return addLegend(k);const kind=ALLY[k.kind]?k.kind:'dog',d=ALLY[kind];let n=1;while(G.pc.some(p=>p.id==='a'+n))n++;
 const hM=k.hp||d.hp,p={id:'a'+n,ally:true,kind,name:k.name||d.name,hp:k.cur!=null?k.cur:k.hp?hM:(d.cur||hM),hpM:hM,sk:Object.assign({},d.sk,k.sk||{}),atk:k.atk||d.atk,dmg:k.dmg||d.dmg};
@@ -2253,8 +2441,8 @@ if(G.legends.includes(k.kind)){log(`（${d.name}這局已經退場了，不會�
 if(G.legends.length>=2){log('（這局的傳奇夥伴已經有 2 位了，不能再加入）','roll');return;}
 let n=1;while(G.pc.some(p=>p.id==='a'+n))n++;const p={id:'a'+n,ally:true,legend:true,kind:k.kind,name:d.name,hp:d.hp,hpM:d.hp,san:d.san,sk:Object.assign({},d.sk),used:[]};
 G.pc.push(p);G.legends.push(k.kind);log(`${d.name}加入了調查！（傳奇夥伴｜HP ${d.hp}・SAN ${d.san}・${Object.keys(d.sk).filter(s=>d.sk[s]>=60).map(s=>s+' '+d.sk[s]).join('、')}）`,'get');
-showAlly(p,k.at||(RLEG[k.kind]||{}).at);if(d.ab&&d.ab.passive)log(`${d.short}的專屬能力「${d.ab.name}」：${d.ab.note}`,'get');if(!quiet){say(k.say||pickR(d.join));sayL(p,pickR(d.hello),true);}}
-// 退場：why 是 bail 開場落跑、hurt 受傷撤退、scary 被怪物嚇跑、mad 發瘋、down 倒下
+showAlly(p,k.at||(RLEG[k.kind]||{}).at);if(d.ab&&(d.ab.passive||d.ab.combat))log(`${d.short}的專屬能力「${d.ab.name}」：${d.ab.note}`,'get');if(!quiet){say(k.say||pickR(d.join));sayL(p,pickR(d.hello),true);}}
+// 退場：why 是 bail 開場落跑、hurt 受傷撤退、scary 被怪物嚇跑、mad 發瘋、down 倒下、chase 追擊（v1.7，GM 用 leave 安排）
 function legLeave(p,why){const d=LG(p),i=G.pc.indexOf(p);if(!d||i<0)return;
 log(why==='bail'&&(RLEG[p.kind]||{}).bail||(why==='bail'?pickR(d.bailT):d.leave[why]||d.leave.down),'event');
 G.legOut=G.legOut||{};G.legOut[p.kind]=why;if(AM[p.id])AM[p.id].ts=0;delete AM[p.id];G.pc.splice(i,1);if(G.who>=G.pc.length)G.who=0;
@@ -2263,13 +2451,15 @@ if(why!=='bail')say(d.bye[why]||d.bye.down);if(view==='L'+p.id)setView('room');}
 const canRun=()=>!ROOM.trapped&&!(FT&&FT.m.noflee);
 let STAY=new Set();
 function legStay(p){if(STAY.has(p.id))return;STAY.add(p.id);log(LG(p).stay,'event');}
+// v1.7 劇情退場：結果、events、怪物的 win 寫 leave:{vittorio:'chase'}；只有 LEG 裡有這種 leave 敘述的傳奇夥伴才會照做，不在隊上就略過
+function legGo(lv){Object.keys(lv||{}).forEach(k=>{const p=G.pc.find(q=>LG(q)&&q.kind===k),why=lv[k];if(!p)return;if(why==='bail'||!LG(p).leave[why]){log(`（${LG(p).short}不會用「${why}」的方式退場）`,'roll');return;}legLeave(p,why);});}
 // HP 掉到一半以下：有退路就撤退，沒有就留下來
 function legCheck(p){const d=LG(p);if(!d||!d.flee||p.hp<=0||p.hp*2>p.hpM)return;if(canRun())legLeave(p,'hurt');else legStay(p);}
 // 渡鴉低語沒寫線索時，自己挑一條：這個房間還沒拿到、優先挑能解開其他行動（req／auto）的
 function abClue(){const keys=[],C=[];HS.forEach(h=>h.acts.forEach(a=>{if(AS(a).done)return;[].concat(a.req||[],typeof a.auto==='boolean'?[]:a.auto||[]).forEach(k=>keys.push(k));
 ['great','ok'].forEach(t=>{const o=a.r&&a.r[t];if(o)[].concat(o.clue||[]).forEach(c=>{if(!G.clues.includes(c)&&!C.includes(c))C.push(c);});});}));
 return C.find(c=>keys.some(k=>c.includes(k)))||C[0]||null;}
-const abOf=p=>{const d=LG(p);if(!d||!d.ab||d.ab.passive||(p.used||[]).includes(d.ab.id))return null;const o=(ROOM.ability||{})[d.ab.id];return{d,ab:d.ab,o,ok:!!(o&&(o.clue||o.items))||!!abClue()};};
+const abOf=p=>{const d=LG(p);if(!d||!d.ab||d.ab.passive||d.ab.combat||(p.used||[]).includes(d.ab.id))return null;const o=(ROOM.ability||{})[d.ab.id];return{d,ab:d.ab,o,ok:!!(o&&(o.clue||o.items))||!!abClue()};};
 // 專屬能力：花夜色、主角兩人理智檢定，換到一條線索（兩人都失敗也拿得到）；整場限一次，記在 p.used
 function legAb(p){const q=abOf(p);if(!q||!q.ok||busy||FT||G.cleared||G.over)return;const{d,ab}=q,o=Object.assign({},q.o||{});if(!o.clue&&!o.items)o.clue=abClue();
 p.used=(p.used||[]).concat(ab.id);log(`${d.short}｜${ab.name}（${ab.note.replace('{ck}',CK)}）`,'roll');log(o.t||pickR(d.abT),'narr');
@@ -2329,6 +2519,11 @@ if(w.shots&&k<w.shots&&FT&&!G.over){busy=true;render();setTimeout(()=>attack(w,k
 function banish(){const p=actor(),m=FT.m,sk=m.banish,s=skillOf(p,{sk}),r=roll(100),lv=level(r,s);busy=true;render();
 showDice(r,sk,s,lv,()=>{busy=false;log(`${p.name}｜念咒文驅散・${sk} ${s}% → 擲出 ${r}　${lv.n}`,'roll');if(lv.t==='great'||lv.t==='ok'){log(m.banishT||`${p.name}念出驅散的咒文——${m.name}尖叫著扭曲起來！`,'get');dmgMon(m.hp);return;}
 log(lv.t==='bad'?`${p.name}唸錯了一個字，${m.name}笑得更開心了。`:`咒文斷斷續續的，${m.name}一點也不在意。`,'narr');nextActor();});}
+// v1.7 戰鬥中的主動能力（維托里奧的 Venatio Domini）：必定命中、ab.dmg 傷害、無視護甲；之後他自己做理智檢定，整場限一次（記在 p.used）
+function combatAb(){const p=actor(),d=LG(p),ab=d&&d.ab,m=FT.m;if(!ab||!ab.combat||(p.used||[]).includes(ab.id))return;p.used=(p.used||[]).concat(ab.id);busy=true;
+log(`${d.short}｜${ab.name}（${ab.note}）`,'roll');log(pickR(d.abT),'narr');sayL(p,pickR(d.abLine));render();flickT=1;
+setTimeout(()=>{if(!FT){busy=false;render();return;}const dm=dice(ab.dmg);log(`聖水的白光貫穿了${m.name}——必定命中，無視護甲！`,'get');m.hp=Math.max(0,m.hp-dm);log(`${m.name}受到 ${dm} 點傷害（HP ${m.hp}/${m.hpM}）`,'get');
+sanCheck(p,ab.san);busy=false;checkOver();if(m.hp<=0){endFight('win');return;}nextActor();},900);}
 function useWeak(it){const p=actor(),m=FT.m;log(m.weakT?fm(m.weakT,p.name):`${p.name}拿出「${it}」——${m.name}發出刺耳的尖叫！`,'get');if(!m.keepWeak){G.inv.splice(G.inv.indexOf(it),1);log('失去物品：'+it,'san');}
 if(dmgMon(dice(m.weakDmg||'2d6')))return;nextActor();}
 function flee(){const p=actor(),s=skillOf(p,{sk:'閃避'}),r=roll(100),lv=level(r,s);busy=true;render();
@@ -2350,7 +2545,7 @@ if(ok){log(pickR(d.luckT),'get');finish(h,a,'ok',pc,push,lucky,1);sayL(pc,pickR(
 finish(h,a,t,pc,push,lucky);impCall(pc);});return true;}
 let NEXTM=[];// 排隊等著出場的怪物（戰鬥中又被召喚的）
 function nearAt(p){const q=AM[p.id],P=q?q.g.position:FP,d=V((X1-5)/2-P.x,0,(Z1-5)/2-P.z);if(d.length()<.01)d.set(1,0,0);d.normalize().multiplyScalar(1.5);return[cl(P.x+d.x),cl(P.z+d.z)];}
-function impCall(p){if(G.over||G.cleared)return;const d=LG(p);log(pickR(d.oopsT),'event');sayL(p,pickR(d.oopsL),true);const sp={kind:'imp',at:nearAt(p)};if(FT)NEXTM.push(sp);else startFight(sp,null);}
+function impCall(p){if(G.over||G.cleared)return;const d=LG(p);log(pickR(d.oopsT),'event');sayL(p,pickR(d.oopsL),true);G.pc.filter(q=>q!==p&&LG(q)&&LG(q).impL).forEach(q=>sayL(q,pickR(LG(q).impL),true));const sp={kind:'imp',at:nearAt(p)};if(FT)NEXTM.push(sp);else startFight(sp,null);}
 // 一陣霧（低階惡魔出現、消散時）：幾團慢慢擴散、變淡的霧
 function burst(x,z,c){const pm=puffTex();for(let i=0;i<10;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:pm,color:c,transparent:true,depthWrite:false,opacity:0}));const a=Math.random()*6.28,r=Math.random()*.5,s0=.9+Math.random()*.9,t0=performance.now();
 sp.position.set(x+Math.cos(a)*r,F+.3+Math.random()*1.3,z+Math.sin(a)*r);sp.renderOrder=15;room.add(sp);const f=()=>{const k=(performance.now()-t0)/2800;if(k>=1){room.remove(sp);sp.material.dispose();return;}
@@ -2384,6 +2579,7 @@ else if(FT){const m=FT.m,p=actor();let b='';
 if(p){b=weapons(p).map((w,i)=>`<button class="act" data-w="${i}" ${busy?'disabled':''}><i class="ti ti-sword" aria-hidden="true"></i> ${w.n}<small>傷害 ${w.dmg}${w.shots?` × ${w.shots} 發`:''}・${w.sk} ${skillOf(p,{sk:w.sk})}%${ofTag(p,w.sk)}</small></button>`).join('');
 if((!p.ally||LG(p))&&m.face){const w=weapons(p)[0];b+=`<button class="act" id="bAim" ${busy?'disabled':''}><i class="ti ti-target" aria-hidden="true"></i> 瞄準那張人臉：${w.n}<small>困難・${w.sk} ${Math.floor(skillOf(p,{sk:w.sk})/2)}%・命中時無視護甲</small></button>`;}
 if((!p.ally||LG(p))&&m.banish)b+=`<button class="act" id="bBan" ${busy?'disabled':''}><i class="ti ti-book-2" aria-hidden="true"></i> 念咒文驅散<small>${m.banish} ${skillOf(p,{sk:m.banish})}%・成功就直接驅散</small></button>`;
+if(LG(p)&&LG(p).ab&&LG(p).ab.combat&&!(p.used||[]).includes(LG(p).ab.id)){const ab=LG(p).ab;b+=`<button class="act leg" id="bCab" ${busy?'disabled':''}><i class="ti ti-${ab.icon||'sparkles'}" aria-hidden="true"></i> ${ab.name}<small>${ab.note}</small></button>`;}
 if(!p.ally||LG(p))b+=weakIt().map((it,i)=>`<button class="act" data-k="${i}" ${busy?'disabled':''}><i class="ti ti-sparkles" aria-hidden="true"></i> 使用「${it}」<small>不需擲骰</small></button>`).join('');
 if((!p.ally||LG(p))&&!m.noflee)b+=`<button class="act" id="bFlee" ${busy?'disabled':''}><i class="ti ti-run" aria-hidden="true"></i> 逃跑<small>閃避 ${skillOf(p,{sk:'閃避'})}%${ofTag(p,'閃避')}${m.mist?`（海霧 -${m.mist}）`:''}・成功就全員脫離戰鬥</small></button>`;}
 h=`<div class="ph"><b><i class="ti ti-skull" aria-hidden="true"></i> 戰鬥：${m.name}</b><span>HP ${m.hp}/${m.hpM}</span></div><div class="hpb"><i style="width:${Math.round(m.hp/m.hpM*100)}%"></i></div>
@@ -2404,6 +2600,7 @@ document.querySelectorAll('#panel [data-k]').forEach(b=>b.onclick=()=>{if(!busy)
 if($('bFlee'))$('bFlee').onclick=()=>{if(!busy)flee();};
 if($('bAim'))$('bAim').onclick=()=>{if(!busy)attack(weapons(actor())[0],1,true);};
 if($('bBan'))$('bBan').onclick=()=>{if(!busy)banish();};
+if($('bCab'))$('bCab').onclick=()=>{if(!busy)combatAb();};
 if($('bPush'))$('bPush').onclick=()=>doAct(G.push.h,G.push.a,true);
 if($('bLuck'))$('bLuck').onclick=()=>{const lk=luckP(),q=G.push,who=G.pc.find(p=>p.id===q.pc);if(!lk||!q||busy)return;G.luck=1;log(`${lk.name}抱著瓜子跑到${who.name}腳邊，把瓜子舉高高遞了過來。好像……運氣變好了？`,'get');const st=AS(q.a);delete st.fail[q.pc];G.who=G.pc.indexOf(who);doAct(q.h,q.a,false,true);};
 if($('bBack'))$('bBack').onclick=()=>{sel=null;render();};
