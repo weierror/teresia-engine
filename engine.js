@@ -1025,7 +1025,35 @@ const gt=T(gc);gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.repeat.set(2,2);const g
 ANIM.push(t=>{const dt=last<0?0:Math.min(.1,t-last);last=t;if(psy)base.copy(b0).offsetHSL(.06*Math.sin(t*.35),0,.04*Math.sin(t*.8));tc.copy(base).multiply(amb.color).multiplyScalar(1.55);if(tint)tc.lerp(base,.55);tc.r=Math.min(1,tc.r);tc.g=Math.min(1,tc.g);tc.b=Math.min(1,tc.b);gm.color.copy(tc);gt.offset.set(t*.012,t*.006);
 FG.forEach(q=>{q.sp.position.x+=dt*q.v;const xc=(X1-5)/2,hw=RW/2-1;if(q.sp.position.x>xc+hw)q.sp.position.x=xc-hw;if(q.sp.position.x<xc-hw)q.sp.position.x=xc+hw;const ex=Math.min(1,(hw-Math.abs(q.sp.position.x-xc))/1.4);q.sp.material.opacity=q.o*ex*(.8+.2*Math.sin(t*.4+q.ph));q.sp.material.color.copy(tc);if(psy)q.sp.material.color.offsetHSL(.05*Math.sin(t*.5+q.ph),0,0);});});})();
 // ===== v1.2 主角造型：ROOM.outfit = {t:"shopping", m:"resort"}，只換衣服，身體比例不變 =====
+// v1.4：萬全準備 ready（t 雙左輪、m 栓動步槍），帶著武器、固定加成戰鬥技能，見 OFX
 const OUTFIT=ROOM.outfit||{};
+// Schofield 左輪：握把在原點，槍管朝 +z、準星朝 +y
+function revolver(par){const g=new THREE.Group();par.add(g);const NI=M('#3c4050',{r:.3}),BL=M('#16161c'),WD=M('#6a3a1e');g.scale.setScalar(1.35);
+add(new THREE.BoxGeometry(.05,.17,.085),WD,g,[0,-.05,-.04]).rotation.x=-.38;add(new THREE.BoxGeometry(.056,.03,.09),NI,g,[0,.03,-.03]).rotation.x=-.38;
+add(new THREE.BoxGeometry(.046,.075,.15),NI,g,[0,.08,.03]);const dr=add(new THREE.CylinderGeometry(.046,.046,.1,Math.round(12*Q)+4),NI,g,[0,.085,.07]);dr.rotation.x=Math.PI/2;
+[0,1,2,3,4,5].forEach(i=>{const a=i/6*Math.PI*2;add(new THREE.BoxGeometry(.006,.006,.102),BL,g,[Math.cos(a)*.046,.085+Math.sin(a)*.046,.07]);});
+const br=add(new THREE.CylinderGeometry(.018,.018,.34,Math.round(10*Q)+4),NI,g,[0,.1,.29]);br.rotation.x=Math.PI/2;const ul=add(new THREE.CylinderGeometry(.012,.012,.3,6),NI,g,[0,.074,.28]);ul.rotation.x=Math.PI/2;
+add(new THREE.BoxGeometry(.008,.022,.02),NI,g,[0,.125,.45]);add(new THREE.BoxGeometry(.02,.04,.03),BL,g,[0,.13,-.04]).rotation.x=-.5;
+const tg=add(new THREE.TorusGeometry(.03,.006,5,12,Math.PI*1.2),NI,g,[0,.03,.04]);tg.rotation.y=Math.PI/2;tg.rotation.x=Math.PI;add(new THREE.BoxGeometry(.008,.03,.008),BL,g,[0,.03,.035]);return g;}
+// 萬全準備的血跡噴濺：c 是衣服表面上的點、n 是表面朝外的方向、r 是主血漬大小、dir 是噴出去的方向（在表面上的角度）
+// 用自己的亂數，不動到房間的 rnd，同一個房間每次長得一樣
+function splat(c,n,r,seed,dir,par){let q=seed*9301+49297;const R=()=>(q=(q*9301+49297)%233280)/233280;n=n.clone().normalize();
+const t1=new THREE.Vector3().crossVectors(UP,n);if(t1.lengthSq()<1e-4)t1.set(1,0,0);t1.normalize();const t2=new THREE.Vector3().crossVectors(n,t1);
+const BD=splat.m||(splat.m=[M('#a8101c',{r:.25}),M('#6e0a12',{r:.3})]),Z=new THREE.Vector3(0,0,1);
+const at=(dx,dy,rr,sx,sy,ang,m)=>{const p=c.clone().add(t1.clone().multiplyScalar(dx)).add(t2.clone().multiplyScalar(dy)).add(n.clone().multiplyScalar(.006+rr*.12));
+const b=sph(rr,m,par,[p.x,p.y,p.z],[sx,sy,.16]);const qa=new THREE.Quaternion().setFromAxisAngle(Z,ang);
+const m4=new THREE.Matrix4().makeBasis(t1,t2,n);b.quaternion.setFromRotationMatrix(m4).multiply(qa);};
+at(0,0,r,1.15,.9,R()*3,BD[1]);at(r*.3,r*.2,r*.7,1,.8,R()*3,BD[0]);
+for(let i=0;i<4;i++){const a=R()*6.28;at(Math.cos(a)*r*.75,Math.sin(a)*r*.75,r*(.3+R()*.25),1.2,.8,a,BD[0]);}
+for(let i=0;i<14;i++){const a=dir+(R()-.5)*1.4,d=r*(1.3+R()*2.6),s2=r*(.08+R()*.16);at(Math.cos(a)*d,Math.sin(a)*d,s2,1.8,1,a,BD[R()<.5?0:1]);}
+if(R()<.8){const L=r*(1+R()*1.6);at(r*.2,-r*.55-L*.5,r*.16,1,L/(r*.16)*.55,0,BD[1]);at(r*.2,-r*.6-L,r*.2,1,1.1,0,BD[1]);}}
+// Berthier 栓動步槍：從槍托 a 到槍口 b，side 是拉柄朝的方向
+function rifle(a,b,side,par){const WD=M('#6b4226'),WD2=M('#553319'),BL=M('#26262c'),d=b.clone().sub(a).normalize(),P=t=>a.clone().lerp(b,t);
+cyl(P(0),P(.25),.075,.05,WD,par);cyl(P(.25),P(.32),.042,.04,WD,par);cyl(P(.32),P(.86),.05,.038,WD2,par);sph(.075,WD,par,[a.x,a.y,a.z],[1,.4,1]).quaternion.setFromUnitVectors(UP,d);
+cyl(P(.3),P(.42),.043,.043,BL,par);cyl(P(.4),P(1),.021,.019,BL,par);[.55,.72,.86].forEach(t=>ring(P(t),d,.045,.008,BL,par));
+const bh=P(.39),bk=bh.clone().add(side.clone().multiplyScalar(.1)).add(V(0,-.05,0));cyl(bh,bk,.012,.012,BL,par);sph(.022,BL,par,[bk.x,bk.y,bk.z]);
+const mz=P(.985);add(new THREE.BoxGeometry(.01,.035,.01),BL,par,[mz.x,mz.y,mz.z]).quaternion.setFromUnitVectors(UP,side);
+cyl(P(.29).add(V(0,-.04,0)),P(.33).add(V(0,-.07,0)),.008,.008,BL,par);}
 function sheerTex(){const[c,x]=cvs(64,64);x.fillStyle='rgba(52,40,36,.42)';x.fillRect(0,0,64,64);for(let i=0;i<260;i++){const X=rnd()*64,Y=rnd()*64,r=1+rnd()*2.6;x.strokeStyle='rgba(28,20,18,.85)';x.lineWidth=1;x.beginPath();x.arc(X,Y,r,rnd()*3,rnd()*3+3.5);x.stroke();}
 for(let i=0;i<120;i++){x.fillStyle='rgba(120,104,94,.5)';x.fillRect(Math.floor(rnd()*64),Math.floor(rnd()*64),1,1);}const t=T(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,3);return t;}
 function netTex(){const[c,x]=cvs(16,16);x.clearRect(0,0,16,16);x.fillStyle='#141218';for(let i=0;i<16;i++){x.fillRect(i,i,1,1);x.fillRect(15-i,i,1,1);}const t=T(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(5,7);return t;}
@@ -1036,7 +1064,7 @@ for(let i=0;i<9;i++){const X=rnd()*W,Y=rnd()*W,a=rnd()*6,L=10+rnd()*10,col=['#8a
 for(let i=0;i<6;i++){const X=rnd()*W,Y=rnd()*W,r=6+rnd()*4;[[0,0],[W,0],[-W,0],[0,W],[0,-W]].forEach(q=>hib(X+q[0],Y+q[1],r));}
 const t=T(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);return t;}
 // ===== 特蕾西婭的棋子 =====
-function buildT(){const fig=new THREE.Group();const _pd=DEF;DEF=fig;const CS=OUTFIT.t==='shopping';
+function buildT(){const fig=new THREE.Group();const _pd=DEF;DEF=fig;const CS=OUTFIT.t==='shopping',RD=OUTFIT.t==='ready';
 const SHEER=CS?new THREE.MeshToonMaterial({color:'#7a6c66',map:sheerTex(),gradientMap:gd,transparent:true,depthWrite:false,side:THREE.DoubleSide}):null;
 add(new THREE.LatheGeometry(baseP.map(p=>new THREE.Vector2(p[0],p[1])),Math.round(72*Q)+8),MT.lacq);
 add(new THREE.CircleGeometry(1.25,Math.round(64*Q)+8),MT.velvet,null,[0,.562,0]).rotation.x=-Math.PI/2;
@@ -1117,7 +1145,17 @@ if(CS){cyl(Sh,E,.1,.086,SHEER);sph(.086,SHEER,null,[E.x,E.y,E.z]);cyl(E,L(E,Wr,.
 if(!CS){const bp=L(Sh,E,.33),ad=E.clone().sub(Sh);ring(bp,ad,.1,.022,MT.black);bow(bp.clone().add(V(s*.1,0,0)),V(s,0,.2),.3,MT.black);
 const fd=Wr.clone().sub(E);cyl(L(E,Wr,.72),L(E,Wr,1.0),.08,.088,MT.white);ring(L(E,Wr,1.0),fd,.088,.018,MT.lace);ring(L(E,Wr,.86),fd,.087,.014,MT.black);bow(L(E,Wr,.86).add(V(s*.085,0,0)),V(s,0,.3),.26,MT.black);}
 const hd=Wr.clone().sub(E).normalize(),hp=Wr.clone().add(hd.clone().multiplyScalar(.1)),h=sph(.072,MT.skin,null,[hp.x,hp.y,hp.z],[.62,1.35,1]);h.quaternion.setFromUnitVectors(UP,hd);
-sph(.03,MT.skin,null,[hp.x-s*.01,hp.y+.03,hp.z+.05],[1,1.6,1]);});
+sph(.03,MT.skin,null,[hp.x-s*.01,hp.y+.03,hp.z+.05],[1,1.6,1]);
+if(RD){const gg=revolver(fig);gg.position.set(hp.x+s*.02,hp.y-.02,hp.z+.04);gg.rotation.set(.85,s*.12,0);}});
+// 萬全準備：斜掛的皮槍帶，一圈黃銅子彈，兩側空槍套
+if(RD){const BT=M('#5a3620'),BR=M('#c9a54a'),bc=V(0,3.3,0),bd=V(.12,1,0).normalize();ring(bc,bd,.6,.035,BT).scale.z=1.12;
+for(let i=0;i<22;i++){const a=-Math.PI*.95+i/21*Math.PI*1.9,x=Math.sin(a)*.62,z=Math.cos(a)*.67,y=3.3-x*.12+.012;add(new THREE.CylinderGeometry(.013,.013,.06,6),BR,null,[x,y,z]);}
+add(new THREE.BoxGeometry(.13,.1,.03),BR,null,[0,3.3,.68]);
+[-1,1].forEach(s=>{const hx=s*.66,hy=3.12-s*.06;const hl=add(new THREE.BoxGeometry(.1,.34,.14),BT,null,[hx,hy,.12]);hl.rotation.z=s*.12;add(new THREE.BoxGeometry(.11,.05,.15),M('#3e2414'),null,[hx+s*.01,hy+.16,.12]);});
+// 血跡：圍裙和裙子前面、胸前、左邊袖子、右手腕
+const sk=(ph,y)=>{const r=SK(ph,y)+.012;return[V(...P3(r,ph,y)),V(Math.sin(ph),.35,Math.cos(ph))];},bo=(ph,y)=>[V(interp(tX,y)*Math.sin(ph),y,interp(tZ,y)*Math.cos(ph)),V(Math.sin(ph)*.6,.15,Math.cos(ph))];
+[[sk(-.35,2.95),.15,1,.6],[sk(.5,2.75),.12,2,2.2],[sk(.12,3.18),.08,3,1.2],[sk(-.9,2.7),.1,4,3.4],[sk(1.2,3.0),.09,9,.3],[sk(-.05,2.68),.07,19,2.8],[sk(.85,3.2),.07,20,1.6],[bo(.3,4.45),.12,5,.9],[bo(-.25,4.2),.08,6,2.6],[bo(-.05,4.68),.055,21,.2]].forEach(q=>splat(q[0][0],q[0][1],q[1],q[2],q[3]));
+splat(V(.64,4.55,.17),V(.45,.2,1),.09,7,.4);splat(V(-.8,3.42,.14),V(-.2,0,1),.055,8,1.9);splat(V(.8,3.45,.14),V(.2,0,1),.05,22,1.2);splat(V(.24,1.55,.15),V(0,0,1),.06,23,2.2);}
 cyl(V(0,4.8,0),V(0,5.28,-.02),.1,.095,MT.skin);
 const hg=new THREE.Group();hg.position.set(0,5.45,0);fig.add(hg);
 sph(.4,MT.skin,hg,[0,0,0],[.9,1,.93]);sph(.3,MT.skin,hg,[0,-.13,.04],[.8,.88,.86]);
@@ -1157,7 +1195,7 @@ add(surf(140,6,(u,w)=>{const t=(u*2-1)*1.3,r=bR(t)+.008+w*.085;return[r*Math.sin
 
 DEF=_pd;return fig;}
 // ===== 主人的棋子 =====
-function buildM(){const mg=new THREE.Group();const _pd=DEF;DEF=mg;const RS=OUTFIT.m==='resort';
+function buildM(){const mg=new THREE.Group();const _pd=DEF;DEF=mg;const RS=OUTFIT.m==='resort',RD=OUTFIT.m==='ready';
 add(new THREE.LatheGeometry(baseP.map(p=>new THREE.Vector2(p[0],p[1])),Math.round(72*Q)+8),MT.lacq);
 add(new THREE.CircleGeometry(1.25,Math.round(64*Q)+8),M('#1e2a4a'),null,[0,.562,0]).rotation.x=-Math.PI/2;
 [[.18,1.625,.03],[.505,1.3,.024]].forEach(q=>{add(new THREE.TorusGeometry(q[1],q[2],8,Math.round(72*Q)+8),MT.gold,null,[0,q[0],0]).rotation.x=Math.PI/2;});
@@ -1193,6 +1231,16 @@ const ep=add(new THREE.BoxGeometry(.32,.035,.11),MM.coatD,null,[s*.44,4.94,0]);e
 cyl(Sh,E,.15,.13,MM.coat);sph(.13,MM.coat,null,[E.x,E.y,E.z]);cyl(E,Wr,.13,.115,MM.coat);
 const fd=Wr.clone().sub(E);ring(L(E,Wr,.82),fd,.122,.02,MM.coatD);
 const ph=s*1.0,pc=CP(ph,3.13,.03),fl=add(new THREE.BoxGeometry(.32,.09,.025),MM.coatD,null,pc);fl.rotation.y=ph;});
+// 萬全準備：Berthier 栓動步槍斜背在背後，槍口從右肩後探出來，皮背帶斜過胸前，腰間掛彈藥盒
+if(RD){const ST=M('#4a2e1c'),b0=V(-.5,2.85,-.6),b1=V(.62,6.15,-.56);rifle(b0,b1,V(-1,0,0),mg);
+const sp=[];for(let i=0;i<=12;i++){const t=i/12,y=4.92-t*1.95,ph=.95-t*2.15;sp.push(V(...CP(ph,y,.07)));}
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(.46,5.05,-.3)].concat(sp)),Math.round(30*Q)+6,.03,5,false),ST);
+add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(sp.slice(-1).concat([V(-.58,2.9,-.2),V(-.5,2.9,-.55)])),Math.round(12*Q)+4,.03,5,false),ST);
+[-1,1].forEach(s=>{const c=V(...CP(s*.75,3.05,.06));const bx=add(new THREE.BoxGeometry(.2,.17,.09),ST,null,[c.x,c.y,c.z]);bx.rotation.y=s*.75;});
+// 血跡：風衣前襟兩側、下襬、袖子、褲管
+const cs=(ph,y)=>{const p=CP(ph,y,.012);return[V(...p),V(Math.sin(ph),.1,Math.cos(ph))];};
+[[cs(.62,3.9),.14,11,.5],[cs(-.55,2.55),.12,12,2.5],[cs(.45,2.2),.09,13,3.6],[cs(-.85,4.15),.08,14,1.4],[cs(1.1,2.9),.09,15,.2],[cs(-.35,1.95),.07,16,2.9],[cs(.4,4.5),.07,24,1.0],[cs(-.75,3.4),.09,25,3.0],[cs(.75,1.95),.07,26,.4]].forEach(q=>splat(q[0][0],q[0][1],q[1],q[2],q[3]));
+splat(V(.6,3.55,.15),V(.5,0,1),.08,17,.8);splat(V(-.6,3.6,.15),V(-.5,0,1),.06,27,2.4);splat(V(-.18,1.25,.14),V(0,0,1),.065,18,1.7);splat(V(.17,1.6,.14),V(0,0,1),.05,28,.9);}
 }else{
 // 夏日度假：敞開的紫色夏威夷衫、米白寬短褲、金色項鍊、黑色涼鞋，右手拿冰咖啡
 const SH=new THREE.MeshToonMaterial({map:aloha(),gradientMap:gd2,side:THREE.DoubleSide}),SHO=M('#e6e0cf'),SHOd=M('#cfc8b4'),SD=M('#2a2a2c'),GD=MT.gold;
@@ -1762,6 +1810,12 @@ skinless:{name:'無皮者',hp:12,atk:50,dmg:'1d6',san:['1','1d6']},alien:{name:'
 lanky:{name:'害羞的瘦長者',hp:12,atk:40,dmg:'1d8',san:['1','1d6']},devourer:{name:'吞食者',hp:16,atk:55,dmg:'1d8',san:['1','1d10']},cow:{name:'肉體變異的乳牛',hp:16,atk:45,dmg:'1d8',armor:1,san:['1','1d6']}};
 const WP=Object.assign({'武士刀':'1d8','日本刀':'1d8','斧':'1d8','刀':'1d6','球棒':'1d6','鐵管':'1d6','撬棍':'1d6','鏟':'1d6','鍬':'1d6','手電筒':'1d4','燭台':'1d4','手杖':'1d4','匕首':'1d4','剪刀':'1d4','手槍':{dmg:'1d10',sk:'射擊'},'左輪':{dmg:'1d10',sk:'射擊'},'獵槍':{dmg:'2d6',sk:'射擊'}},RUN.weapons||{},ROOM.weapons||{});
 const WK=Object.keys(WP).sort((a,b)=>b.length-a.length);
+// v1.4 時裝固定加成：萬全準備帶著武器、戰鬥技能固定加成；其他時裝（shopping、resort）沒有任何加成
+const OFX={t:{ready:{name:'萬全準備',bonus:{射擊:30,閃避:10},gun:{n:'Schofield 左輪 ×2',dmg:'1d10',sk:'射擊',shots:2,v:'雙槍連射'}}},
+m:{ready:{name:'萬全準備',bonus:{射擊:25,格鬥:10},gun:{n:'Berthier 栓動步槍',dmg:'2d6+2',sk:'射擊',v:'射擊'}}}};
+const ofx=pc=>pc&&!pc.ally&&OFX[pc.id]&&OFX[pc.id][OUTFIT[pc.id]]||null;
+const ofB=(pc,sk)=>{const o=ofx(pc);return o&&o.bonus[sk]||0;};
+const ofTag=(pc,sk)=>{const b=ofB(pc,sk);return b?`（${ofx(pc).name} +${b}）`:'';};
 const G0=JSON.stringify(Object.assign({inv:[],clues:[],night:0,pc:DEFPC,note:''},ROOM.state||{},{cleared:false,over:false,timeup:false,who:0,luck:0}));
 const HS=ROOM.hs||[];
 const TALK=Object.assign({early:['……'],mid:[],late:[],low:[],done:[]},ROOM.talk||{});
@@ -1799,7 +1853,7 @@ function sanCheck(pc,ss){if(pc.ally)return;const r=roll(100),ok=r<=pc.san,loss=d
 function showDice(r,lab,s,lv,cb){const d=$('dice');d.style.display='flex';let k=0;const pad=n=>String(n).padStart(2,'0');
 const tick=()=>{if(k<14){d.innerHTML=`<div class="dn">${pad(roll(100))}</div><div class="dl">${lab} ${s}%</div>`;k++;setTimeout(tick,55);}
 else{d.innerHTML=`<div class="dn" style="color:${lv.c}">${pad(r)}</div><div class="dl" style="color:${lv.c}">${lv.n}</div>`;setTimeout(()=>{d.style.display='none';cb();},950);}};tick();}
-const skillOf=(pc,a)=>pc.ally?(pc.sk[a.sk]||0):pc.sk[a.sk]!=null?pc.sk[a.sk]:(a.base||25);
+const skillOf=(pc,a)=>pc.ally?(pc.sk[a.sk]||0):(pc.sk[a.sk]!=null?pc.sk[a.sk]:(a.base||25))+ofB(pc,a.sk);
 // ===== 夜色（回合）與時限 =====
 function tickNight(){G.night++;const e=EV[G.night];if(e&&!G.cleared){log(e.t,'event');flickT=1.6;if(e.san)HUM().forEach(p=>sanCheck(p,e.san));if(e.hp)HUM().forEach(p=>{p.hp=Math.max(0,p.hp-dice(e.hp));});if(e.monster&&!FT)pendM=e.monster;}
 const lim=RUN.limit;if(lim&&!G.cleared&&!G.timeup){const left=lim-G.night;if(left===5)log(`（${CK}只剩 5 格了……）`,'event');if(left<=0){G.over=true;G.timeup=true;log(RUN.timeT||`${CK}走到了盡頭。來不及了……`,'event');}}}
@@ -1846,15 +1900,17 @@ const ds=skillOf(tg,{sk:'閃避'}),r2=roll(100),l2=level(r2,ds);
 showDice(r2,tg.name+' 閃避',ds,l2,()=>{log(`${tg.name}｜閃避 ${ds}% → 擲出 ${r2}　${l2.n}`,'roll');
 if(l2.t==='great'||(l2.t==='ok'&&lv.t!=='great'))log(`${tg.name}閃開了！`,'narr');else hurt(tg,lv.t==='great'?dmax(m.dmg):dice(m.dmg));
 checkOver();setTimeout(step,250);});});};step();}
-function weapons(p){if(p.ally)return[{n:p.atk||'攻擊',dmg:p.dmg||'1d3',sk:'格鬥'}];const out=[],seen={};
+function weapons(p){if(p.ally)return[{n:p.atk||'攻擊',dmg:p.dmg||'1d3',sk:'格鬥'}];const out=[],seen={},of=ofx(p);
+if(of&&of.gun){const g=of.gun;out.push({n:'用「'+g.n+'」'+g.v,dmg:g.dmg,sk:g.sk,shots:g.shots});}
 G.inv.forEach(it=>{const key=WK.find(k=>it.includes(k));if(key&&!seen[it]){seen[it]=1;const w=WP[key],o=typeof w==='string'?{dmg:w}:w;out.push({n:'用「'+it+'」攻擊',dmg:o.dmg,sk:o.sk||'格鬥'});}});
 out.push({n:'徒手攻擊',dmg:'1d3',sk:'格鬥'});return out;}
 const weakIt=()=>{const w=FT.m.weak?[].concat(FT.m.weak):[];return G.inv.filter(it=>w.some(x=>it.includes(x)));};
 function dmgMon(d){const m=FT.m;m.hp=Math.max(0,m.hp-d);log(`${m.name}受到 ${d} 點傷害（HP ${m.hp}/${m.hpM}）`,'get');if(m.hp<=0){endFight('win');return true;}return false;}
-function attack(w){const p=actor(),m=FT.m,s=skillOf(p,{sk:w.sk}),r=roll(100),lv=level(r,s);busy=true;render();
-showDice(r,w.sk,s,lv,()=>{busy=false;log(`${p.name}｜${w.n}・${w.sk} ${s}% → 擲出 ${r}　${lv.n}`,'roll');
+function attack(w,k){k=k||1;const p=actor(),m=FT.m,s=skillOf(p,{sk:w.sk}),r=roll(100),lv=level(r,s);busy=true;render();
+showDice(r,w.sk,s,lv,()=>{busy=false;log(`${p.name}｜${w.n}${w.shots?`（第 ${k} 槍）`:''}・${w.sk} ${s}% → 擲出 ${r}　${lv.n}`,'roll');
 if(lv.t==='great'||lv.t==='ok'){const d=Math.max(0,(lv.t==='great'?dmax(w.dmg):dice(w.dmg))-(m.armor||0));log(`${p.name}擊中了${m.name}！`,'narr');if(dmgMon(d))return;}
-else if(lv.t==='bad'){log(`${p.name}失手了，反而傷到自己。`,'narr');hurt(p,1);checkOver();}else log(`${p.name}沒有打中。`,'narr');nextActor();});}
+else if(lv.t==='bad'){log(`${p.name}失手了，反而傷到自己。`,'narr');hurt(p,1);checkOver();}else log(`${p.name}沒有打中。`,'narr');
+if(w.shots&&k<w.shots&&FT&&!G.over){busy=true;render();setTimeout(()=>attack(w,k+1),300);return;}nextActor();});}
 function useWeak(it){const p=actor(),m=FT.m;log(m.weakT?fm(m.weakT,p.name):`${p.name}拿出「${it}」——${m.name}發出刺耳的尖叫！`,'get');if(!m.keepWeak){G.inv.splice(G.inv.indexOf(it),1);log('失去物品：'+it,'san');}
 if(dmgMon(dice(m.weakDmg||'2d6')))return;nextActor();}
 function flee(){const p=actor(),s=skillOf(p,{sk:'閃避'}),r=roll(100),lv=level(r,s);busy=true;render();
@@ -1893,12 +1949,12 @@ if(G.over)h=G.timeup?`<p><b>時間到了</b></p><p class="desc">${CK}已經走�
 :`<p class="desc">調查無法繼續了。</p><div class="acts wrap"><button id="bEnd"><i class="ti ti-skull" aria-hidden="true"></i> 交給特蕾西婭收尾</button><button id="bRe"><i class="ti ti-refresh" aria-hidden="true"></i> 重新開始這個房間</button></div>`;
 else if(G.cleared)h=`<p><b>房間完成</b></p><p class="desc">${EX.desc||'找到了離開的路。'}</p><div class="acts wrap"><button id="bNext"><i class="ti ti-${ROOM.final?'flag':'door-exit'}" aria-hidden="true"></i> ${ROOM.final?'迎接結局':'前往下一個房間'}</button><button id="bRe"><i class="ti ti-refresh" aria-hidden="true"></i> 重新開始這個房間</button></div>`;
 else if(FT){const m=FT.m,p=actor();let b='';
-if(p){b=weapons(p).map((w,i)=>`<button class="act" data-w="${i}" ${busy?'disabled':''}><i class="ti ti-sword" aria-hidden="true"></i> ${w.n}<small>傷害 ${w.dmg}・${w.sk} ${skillOf(p,{sk:w.sk})}%</small></button>`).join('');
+if(p){b=weapons(p).map((w,i)=>`<button class="act" data-w="${i}" ${busy?'disabled':''}><i class="ti ti-sword" aria-hidden="true"></i> ${w.n}<small>傷害 ${w.dmg}${w.shots?` × ${w.shots} 發`:''}・${w.sk} ${skillOf(p,{sk:w.sk})}%${ofTag(p,w.sk)}</small></button>`).join('');
 if(!p.ally)b+=weakIt().map((it,i)=>`<button class="act" data-k="${i}" ${busy?'disabled':''}><i class="ti ti-sparkles" aria-hidden="true"></i> 使用「${it}」<small>不需擲骰</small></button>`).join('');
-if(!p.ally&&!m.noflee)b+=`<button class="act" id="bFlee" ${busy?'disabled':''}><i class="ti ti-run" aria-hidden="true"></i> 逃跑<small>閃避 ${skillOf(p,{sk:'閃避'})}%・成功就全員脫離戰鬥</small></button>`;}
+if(!p.ally&&!m.noflee)b+=`<button class="act" id="bFlee" ${busy?'disabled':''}><i class="ti ti-run" aria-hidden="true"></i> 逃跑<small>閃避 ${skillOf(p,{sk:'閃避'})}%${ofTag(p,'閃避')}・成功就全員脫離戰鬥</small></button>`;}
 h=`<div class="ph"><b><i class="ti ti-skull" aria-hidden="true"></i> 戰鬥：${m.name}</b><span>HP ${m.hp}/${m.hpM}</span></div><div class="hpb"><i style="width:${Math.round(m.hp/m.hpM*100)}%"></i></div>
 <p class="desc">${busy?(p?'……':`${m.name}的回合……`):`輪到 <b>${p.name}</b> 行動。每一輪大家各行動一次，然後${m.name}反擊。`}</p><div class="acts">${b}</div>`;}
-else if(sel){const acts=sel.acts.map((a,i)=>{const why=canDo(a,pc);if(why===null)return '';const s0=skillOf(pc,a),lab=isAuto(a)?'不需擲骰':`${a.sk} ${a.diff==='hard'?Math.floor(s0/2)+'%（困難）':a.diff==='extreme'?Math.floor(s0/5)+'%（極難）':s0+'%'}`;
+else if(sel){const acts=sel.acts.map((a,i)=>{const why=canDo(a,pc);if(why===null)return '';const s0=skillOf(pc,a),lab=isAuto(a)?'不需擲骰':`${a.sk} ${a.diff==='hard'?Math.floor(s0/2)+'%（困難）':a.diff==='extreme'?Math.floor(s0/5)+'%（極難）':s0+'%'}${ofTag(pc,a.sk)}`;
 return `<button class="act" data-a="${i}" ${why||busy?'disabled':''}><i class="ti ti-${a.exit?'door':'dice-5'}" aria-hidden="true"></i> ${a.k}<small>${why||lab}</small></button>`;}).join('');
 const pu=G.push&&G.push.h===sel&&G.push.pc===pc.id?`<button id="bPush" class="act push" ${busy?'disabled':''}><i class="ti ti-flame" aria-hidden="true"></i> 孤注一擲：再試一次「${G.push.a.k}」<small>失敗的話會更糟</small></button>`:'';
 const lk=luckP();const lu=lk&&G.push&&G.push.h===sel&&G.push.pc===pc.id&&!G.luck?`<button id="bLuck" class="act luck" ${busy?'disabled':''}><i class="ti ti-clover" aria-hidden="true"></i> ${lk.name}的好運：重擲「${G.push.a.k}」<small>這個房間限一次・不花${CK}・結果照常</small></button>`:'';
@@ -1953,7 +2009,9 @@ let N0=0;
 function init(){ADDED.clear();const keepNote=G?G.note:null;G=JSON.parse(G0);if(keepNote!=null)G.note=keepNote;$('note').value=G.note||'';N0=G.night;AST={};sel=null;busy=false;FT=null;pendM=null;door.visible=false;doorL.intensity=0;$('log').innerHTML='';
 PCS.forEach(q=>room.remove(q.g));PCS.length=0;AM={};G.pc.filter(p=>p.ally).forEach(p=>showAlly(p));setView('room');
 if(RUN.no===1&&RUN.goal)log('目標：'+RUN.goal,'get');if(RUN.no===1&&RUN.limit)log(`時限：${CK}到 ${RUN.limit} 之前完成。每做一次行動、每打一輪，${CK}都會加 1。`,'get');
-(ROOM.intro||[]).forEach(x=>log(Array.isArray(x)?x[0]:x,Array.isArray(x)?x[1]:'narr'));if(ROOM.hello)say(ROOM.hello);render();}
+(ROOM.intro||[]).forEach(x=>log(Array.isArray(x)?x[0]:x,Array.isArray(x)?x[1]:'narr'));
+HUM().forEach(p=>{const o=ofx(p);if(o)log(`${o.name}｜${p.name}帶著${o.gun.n}（傷害 ${o.gun.dmg}${o.gun.shots?` × ${o.gun.shots} 發`:''}），`+Object.entries(o.bonus).map(([k,v])=>`${k} +${v}`).join('、'),'get');});
+if(ROOM.hello)say(ROOM.hello);render();}
 init();
 let nv=0,tt=0,last=performance.now();nv=G.night;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;proj();
