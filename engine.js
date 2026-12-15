@@ -573,19 +573,24 @@ hb(0,6);hb(ym-3,6);hb(H-7,7);for(let i=0;i<=n;i++){const X=Math.round(Math.min(W
 });
 // 地板與牆
 const trimC=RM.trim||'#8a6440',MTR=M(trimC),MTRd=M(shade(trimC,-.3));
-bx(-5.5,-.9,-5.5,X1+.5,0,Z1+.5,MTRd);bx(-5.55,-.95,-5.55,X1+.55,-.85,Z1+.55,M('#1a1614'));
+// v2.0 exit.reveal.k='hatch'：先把井口的洞挖好、用原本的地板蓋住（HT.plug），房間完成時才掀開；沒寫的房間和以前完全一樣
+const HT=(function(){const r=(ROOM.exit||{}).reveal||{};if(r.k!=='hatch'||r.show===false)return null;const R=r.r||.9,x=r.x||0,z=r.z||0,tr=r.kind==='trapdoor',P=[];
+if(tr)P.push([x-R,z-R],[x+R,z-R],[x+R,z+R],[x-R,z+R]);else for(let i=0;i<20;i++){const a=i/20*Math.PI*2;P.push([x+Math.cos(a)*R,z+Math.sin(a)*R]);}return{x,z,r:R,trap:tr,P,plug:null};})();
+const hole=h=>{const q=new THREE.Path();h.P.forEach((v,i)=>i?q.lineTo(v[0],-v[1]):q.moveTo(v[0],-v[1]));q.closePath();return q;};
+function slab(x0,y0,z0,x1,y1,z1,mat){if(!HT)return bx(x0,y0,z0,x1,y1,z1,mat);const s=new THREE.Shape();s.moveTo(x0,-z1);s.lineTo(x1,-z1);s.lineTo(x1,-z0);s.lineTo(x0,-z0);s.closePath();s.holes.push(hole(HT));const m=add(new THREE.ExtrudeGeometry(s,{depth:y1-y0,bevelEnabled:false}),mat,null,[0,y0,0]);m.rotation.x=-Math.PI/2;return m;}
+slab(-5.5,-.9,-5.5,X1+.5,0,Z1+.5,MTRd);bx(-5.55,-.95,-5.55,X1+.55,-.85,Z1+.55,M('#1a1614'));
 // v0.9 凹陷：track、swimpool、lilypond 所在的地板會挖出一個坑，坑裡的道具一起往下沉
 const PITK={track:.33,swimpool:.33,lilypond:.3,onsen:.45};
 const PITS=(RM.props||[]).filter(o=>PITK[o.k]).map(o=>{const q=Math.abs(Math.round((o.ry||0)/(Math.PI/2)))%2,sc=o.s||1,w=(o.w||(o.k==='track'?10:o.k==='swimpool'?5:o.k==='onsen'?4:3))*sc,d=(o.d||(o.k==='track'?2.4:o.k==='swimpool'?3:o.k==='onsen'?2.6:2))*sc,hw=(q?d:w)/2,hd=(q?w:d)/2,x=o.x||0,z=o.z||0;return{o,pd:PITK[o.k],x0:Math.max(-4.98,x-hw),x1:Math.min(X1-.02,x+hw),z0:Math.max(-4.98,z-hd),z1:Math.min(Z1-.02,z+hd)};});
 const PDM=PITS.reduce((m,p)=>Math.max(m,p.pd),0);
 (function(){const fl=RM.floor||{k:'wood'},[c,x]=cvs(320,320);(FLOOR[fl.k]||FLOOR.wood)(x,320,fl.c);
 const ft=T(c);ft.repeat.set(RW/10,RD/10);ft.offset.set(0,1-RD/10);
-if(!PITS.length){bx(-5,0,-5,X1,F,Z1,MTR);plane(RW,RD,M('#ffffff',{map:ft}),[(X1-5)/2,F+.002,(Z1-5)/2],0,-Math.PI/2);return;}
-bx(-5,-.85,-5,X1,F-PDM,Z1,MTR);const sh=new THREE.Shape();sh.moveTo(-5,-Z1);sh.lineTo(X1,-Z1);sh.lineTo(X1,5);sh.lineTo(-5,5);sh.lineTo(-5,-Z1);
-PITS.forEach(p=>{const h=new THREE.Path();h.moveTo(p.x0,-p.z1);h.lineTo(p.x1,-p.z1);h.lineTo(p.x1,-p.z0);h.lineTo(p.x0,-p.z0);h.lineTo(p.x0,-p.z1);sh.holes.push(h);});
-const sl=add(new THREE.ExtrudeGeometry(sh,{depth:PDM,bevelEnabled:false}),MTR,null,[0,F-PDM,0]);sl.rotation.x=-Math.PI/2;
-const fg=new THREE.ShapeGeometry(sh),uv=fg.attributes.uv,ps=fg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(ps.getX(i)+5)/10,(ps.getY(i)+5)/10);
-const fm=add(fg,M('#ffffff',{map:T(c)}),null,[0,F+.002,0]);fm.rotation.x=-Math.PI/2;
+if(!PITS.length&&!HT){bx(-5,0,-5,X1,F,Z1,MTR);plane(RW,RD,M('#ffffff',{map:ft}),[(X1-5)/2,F+.002,(Z1-5)/2],0,-Math.PI/2);return;}
+slab(-5,-.85,-5,X1,F-PDM,Z1,MTR);const sh=new THREE.Shape();sh.moveTo(-5,-Z1);sh.lineTo(X1,-Z1);sh.lineTo(X1,5);sh.lineTo(-5,5);sh.lineTo(-5,-Z1);
+PITS.forEach(p=>{const h=new THREE.Path();h.moveTo(p.x0,-p.z1);h.lineTo(p.x1,-p.z1);h.lineTo(p.x1,-p.z0);h.lineTo(p.x0,-p.z0);h.lineTo(p.x0,-p.z1);sh.holes.push(h);});if(HT)sh.holes.push(hole(HT));
+if(PDM){const sl=add(new THREE.ExtrudeGeometry(sh,{depth:PDM,bevelEnabled:false}),MTR,null,[0,F-PDM,0]);sl.rotation.x=-Math.PI/2;}
+const flat=sp=>{const fg=new THREE.ShapeGeometry(sp),uv=fg.attributes.uv,ps=fg.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(ps.getX(i)+5)/10,(ps.getY(i)+5)/10);
+const fm=add(fg,M('#ffffff',{map:T(c)}),null,[0,F+.002,0]);fm.rotation.x=-Math.PI/2;return fm;};flat(sh);if(HT)HT.plug=flat(new THREE.Shape(HT.P.map(v=>new THREE.Vector2(v[0],-v[1]))));
 PITS.forEach(p=>{const k=p.o.k,wc=k==='track'?'#3a3430':k==='swimpool'?(p.o.rim==='zellige'?'#1e6a5e':shade(p.o.c||'#3ae0e0',-.45)):k==='onsen'?shade(p.o.rc||'#7a7872',-.25):'#4a443a',wm=M(wc),y=F-p.pd/2+.001,h=p.pd,W=p.x1-p.x0,D=p.z1-p.z0,cx=(p.x0+p.x1)/2,cz=(p.z0+p.z1)/2;
 plane(W,h,wm,[cx,y,p.z0+.003],0);plane(W,h,wm,[cx,y,p.z1-.003],Math.PI);plane(D,h,wm,[p.x0+.003,y,cz],Math.PI/2);plane(D,h,wm,[p.x1-.003,y,cz],-Math.PI/2);
 if(k!=='track'){const lm=M(shade(wc,.25));[[cx,p.z0+.01,W,0],[cx,p.z1-.01,W,Math.PI]].forEach(q=>plane(q[2],.04,lm,[q[0],F-.02,q[1]],q[3]));}});})();
@@ -636,7 +641,8 @@ pool(o){const r=o.r||1.4,wm=M(o.c||'#2f8fa6',{e:o.c||'#2f8fa6'});GLOW.push(wm);a
 box(o){bx(-(o.w||1)/2,0,-(o.d||1)/2,(o.w||1)/2,o.h||1,(o.d||1)/2,M(o.c||'#7a5638'));}};
 // 這些道具自己用 y 決定懸掛高度，擺放時不再墊高
 const SELFY={whale:1,redlantern:1,chandelier:1,discoball:1,brasslamp:1,pendant:1,garland:1};
-function placeProp(o){if(!PROP[o.k])return null;const g=new THREE.Group(),px=o.x||0,pz=o.z||0,pt=(typeof PITS!=='undefined'?PITS:[]).find(p=>px>p.x0-.01&&px<p.x1+.01&&pz>p.z0-.01&&pz<p.z1+.01);o._pd=pt?pt.pd:0;g.position.set(px,F-o._pd+(SELFY[o.k]?0:(o.y||0)),pz);g.rotation.y=o.ry||0;g.scale.setScalar(o.s||1);room.add(g);const pd=DEF;DEF=g;PROP[o.k](o);DEF=pd;return g;}
+const PGS=[];// 擺好的道具 [群組, 設定]
+function placeProp(o){if(!PROP[o.k])return null;const g=new THREE.Group(),px=o.x||0,pz=o.z||0,pt=(typeof PITS!=='undefined'?PITS:[]).find(p=>px>p.x0-.01&&px<p.x1+.01&&pz>p.z0-.01&&pz<p.z1+.01);o._pd=pt?pt.pd:0;g.position.set(px,F-o._pd+(SELFY[o.k]?0:(o.y||0)),pz);g.rotation.y=o.ry||0;g.scale.setScalar(o.s||1);room.add(g);const pd=DEF;DEF=g;PROP[o.k](o);DEF=pd;PGS.push([g,o]);return g;}
 // ===== v0.3 題材道具 =====
 function glowM(c,op){return new THREE.MeshBasicMaterial(op!=null?{color:c,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}:{color:c});}
 function bz(x0,y0,za,x1,y1,zb,m){return bx(x0,y0,Math.min(za,zb),x1,y1,Math.max(za,zb),m);}
@@ -2614,6 +2620,24 @@ const FP=V(FG.t[0],F,FG.t[1]),MP=V(FG.m[0],F,FG.m[1]);
 const PCS=[];
 function spawn(kind,at,ry,sc){const g=(PIECE[kind]||PIECE.shadow)();g.position.set(at[0],F,at[1]);g.rotation.y=ry!=null?ry:Math.PI/4;g.scale.setScalar(.001);room.add(g);const q={g,ts:sc||FS,s:0};PCS.push(q);return q;}
 const cl=v=>Math.max(-4.2,Math.min(4.2,v));
+// ===== v2.0 棋子不重疊：擺棋子前先看 1.6 以內有沒有別的棋子，有就往外繞圈找最近的空地 =====
+const NEAR=1.6;
+const pieces=()=>[tFig.position,mFig.position].concat(PCS.filter(q=>q.ts>0).map(q=>q.to||q.g.position));
+const hit=(x,z,L,d)=>L.find(p=>Math.hypot(p.x-x,p.z-z)<(d||NEAR));
+// 道具佔的地方：每個零件的外框，貼地的（地毯、血泊）、掛在高處的、發光的光束不算；第一次用到時才量
+let OBS=null;
+function obstacles(){if(OBS)return OBS;OBS=[];const B=new THREE.Box3();room.updateMatrixWorld(true);PGS.forEach(([g,o])=>{
+if(o.k==='cornfield'||o.k==='wheat'){const q=Math.abs(Math.round((o.ry||0)/(Math.PI/2)))%2,c=o.k==='cornfield',w=(o.w||(c?10:2.6))*(o.s||1)/2,d=(o.d||(c?2.5:9))*(o.s||1)/2,x=g.position.x,z=g.position.z;OBS.push(q?[x-d,z-w,x+d,z+w]:[x-w,z-d,x+w,z+d]);return;}
+g.traverse(m=>{if(!m.isMesh||!m.geometry||m.material.blending===THREE.AdditiveBlending)return;B.setFromObject(m);if(B.max.y>F+.15&&B.min.y<F+1.8)OBS.push([B.min.x,B.min.z,B.max.x,B.max.z]);});});return OBS;}
+const inBox=(x,z,b,m)=>x>b[0]-m&&x<b[2]+m&&z>b[1]-m&&z<b[3]+m;
+const inPit=(x,z,m)=>PITS.some(p=>inBox(x,z,[p.x0,p.z0,p.x1,p.z1],m));
+const inExit=(x,z)=>!!XT&&XT.dist(x,z)<.9;
+// 回傳 [x,z]。wet：蒼白人鯨只能待在水裡，從水池裡找
+function freeAt(at,me,wet){const L=pieces().filter(p=>p!==me),x0=at[0],z0=at[1],h=hit(x0,z0,L);if(!h&&!(G&&G.cleared&&inExit(x0,z0)))return at;
+const pool=wet&&inPit(x0,z0,0),ok=(x,z)=>x>=-4.2&&x<=X1-.8&&z>=-4.2&&z<=Z1-.8&&!hit(x,z,L,1.85)&&!inExit(x,z)&&(wet?!pool||inPit(x,z,-.3):!inPit(x,z,.5)&&!obstacles().some(b=>inBox(x,z,b,.6)));
+const a0=h&&Math.hypot(x0-h.x,z0-h.z)>.05?Math.atan2(z0-h.z,x0-h.x):Math.PI/4;
+for(let r=.5;r<=7;r+=.5)for(let i=0;i<8;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/4,x=x0+Math.cos(a)*r,z=z0+Math.sin(a)*r;if(ok(x,z))return[x,z];}
+console.warn('[箱庭] 找不到空地，棋子照原本的位置擺：',at);return at;}
 const SLOT=(ROOM.allyAt||[[FP.x-1.4,FP.z+1.1],[MP.x+1.3,MP.z+1.2],[FP.x+.3,FP.z+2]]).map(s=>[cl(s[0]),cl(s[1])]);
 // ===== 燈光：GM 依場景挑選 =====
 const amb=new THREE.AmbientLight(0xffffff,.5),sun=new THREE.DirectionalLight(0xffffff,.8),fill=new THREE.DirectionalLight(0xffffff,.25);S.add(amb,sun,fill,sun.target,fill.target);
@@ -2648,6 +2672,71 @@ const revT=(function(){const[c,x]=cvs(48,84),col=new THREE.Color(RV.c||'#4fc3d8'
 for(let i=0;i<3;i++){x.fillStyle='#'+col.clone().multiplyScalar(.7+i*.15).getHexString();x.fillRect(10+i*6,15+i*3,28-i*12,2);}return T(c);})();
 const door=plane(RV.w||1.7,RV.h||2.8,M('#ffffff',{map:revT,e:RV.c||'#4fc3d8'}),RV.wall==='L'?[-4.96,F+(RV.h||2.8)/2,RV.at||0]:[RV.at||0,F+(RV.h||2.8)/2,-4.96],RV.wall==='L'?Math.PI/2:0);door.visible=false;
 const doorL=new THREE.PointLight(RV.c||'#4fc3d8',0,6,1.4);doorL.position.set(RV.wall==='L'?-4.2:(RV.at||0),F+1.3,RV.wall==='L'?(RV.at||0):-4.2);room.add(doorL);
+// v2.0 出口的樣子：k 是 car（開進來的車）、path（地上的光路）、hatch（地板的井口）。沒寫或 door 就是上面牆上的通道
+// 每一種都回傳 {dist(x,z) 離出口多遠, open() 房間完成, reset() 重新開始, tick(dt)}
+const XK=RV.show===false?'door':RV.k||'door';
+const rectD=(x,z,x0,z0,x1,z1)=>Math.hypot(Math.max(x0-x,0,x-x1),Math.max(z0-z,0,z-z1));
+const ease=k=>1-Math.pow(1-Math.min(1,Math.max(0,k)),3);
+const addM=(c,op,map)=>new THREE.MeshBasicMaterial({color:c,map:map||null,transparent:true,opacity:op,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide});
+// 車從房間前方或右方的開放側開進來，轉個彎停好；車燈先微亮，停好以後閃一下才全亮
+function exitCar(){const px=RV.x||0,pz=RV.z||0,ry=RV.ry||0,lc=RV.lc||'#ffe0a0',g=placeProp({k:'car',x:px,z:pz,ry,c:RV.c,lights:true});PGS.pop();
+const D=CARWAY(px,pz,ry),ms=[],A=[];let sp=null,hl=null;
+const bg=new THREE.Group();bg.rotation.y=Math.PI/2;g.add(bg);const tone=(op,map)=>{const m=addM(lc,op,map);A.push([m,op]);return m;};
+const bt=(()=>{const[k,x]=cvs(2,32);for(let j=0;j<32;j++){x.fillStyle=`rgba(255,255,255,${Math.pow(1-j/31,1.5).toFixed(3)})`;x.fillRect(0,j,2,1);}return T(k);})(),pt=(()=>{const[k,x]=cvs(24,48);for(let j=0;j<48;j++)for(let i=0;i<24;i++){const v=j/47,u=Math.abs(i/23-.5)*2,e=.3+v*.7,q=Math.max(0,1-Math.pow(u/e,2))*Math.min(1,v*5)*(1-v);x.fillStyle=`rgba(255,255,255,${(Math.round(q*7)/7).toFixed(3)})`;x.fillRect(i,j,1,1);}return T(k);})();
+const bl=6;[-1,1].forEach(s=>{const X=s*.55;[[1.05,.16],[.5,.24]].forEach(q=>{const m=add(new THREE.ConeGeometry(q[0],bl,18,1,true).translate(0,-bl/2,0),tone(q[1],bt),bg,[X,.74,1.93]);m.rotation.set(-Math.PI/2+.05,0,-s*.03);m.renderOrder=6;});
+add(new THREE.CircleGeometry(.42,14),tone(.5),bg,[X,.74,1.97]);add(new THREE.PlaneGeometry(2.4,bl+.6),tone(.45,pt),bg,[X*1.1,.04+.004*s,2+bl/2]).rotation.x=-Math.PI/2;});
+g.traverse(m=>{if(m.isSpotLight){sp=m;m.color.set(lc);m.intensity=0;m.distance=14;}else if(m.isMesh){ms.push(m);m.visible=false;if(m.material.color&&m.material.color.getHexString()==='fff4c0'&&m.material.blending===THREE.NormalBlending)hl=m.material;}});
+let t=-1;const on=new THREE.Color(lc).lerp(new THREE.Color('#ffffff'),.5),off=new THREE.Color('#6a6250');
+return{dist(x,z){const c=Math.cos(ry),s=Math.sin(ry),dx=x-px,dz=z-pz;return rectD(dx*c-dz*s,dx*s+dz*c,-1.95,-.86,1.95,.86);},
+open(){t=0;},reset(){t=-1;ms.forEach(m=>m.visible=false);sp.intensity=0;},
+tick(dt){if(t<0)return;t+=dt;const q=D(ease(t/3.2));g.position.set(q[0],F,q[1]);g.rotation.y=q[2];ms.forEach(m=>m.visible=true);
+const k=t<3.2?.55:t<3.4?.05:t<3.55?1:t<3.65?.15:.97+.03*Math.sin(t*17)*Math.sin(t*3.1);sp.intensity=1.8*k;hl.color.copy(off).lerp(on,k);A.forEach(a=>a[0].opacity=a[1]*k);}};}
+// 車的路線：二次貝茲曲線，最後停在 (px,pz)、車頭朝 ry（0 朝 +x）。回傳 u(0～1) → [x,z,車頭方向]。build.py 的 car_way() 是同一條
+function CARWAY(px,pz,ry){const h=[Math.cos(ry),-Math.sin(ry)],out=Math.max(h[0],h[1])>.5,r=out?2.6:4.5;let e;
+if(out)e=h[0]>=h[1]?[0,-1]:[-1,0];else{const R=a=>[h[0]*Math.cos(a)-h[1]*Math.sin(a),h[0]*Math.sin(a)+h[1]*Math.cos(a)],a=R(.6),b=R(-.6);e=a[0]+a[1]<b[0]+b[1]?a:b;}
+const C=[px-h[0]*r,pz-h[1]*r],S=[C[0]-e[0]*17,C[1]-e[1]*17];
+return u=>{const v=1-u,x=v*v*S[0]+2*v*u*C[0]+u*u*px,z=v*v*S[1]+2*v*u*C[1]+u*u*pz,dx=v*(C[0]-S[0])+u*(px-C[0]),dz=v*(C[1]-S[1])+u*(pz-C[1]);return[x,z,Math.atan2(-dz,dx)];};}
+// 地上的光路：一塊一塊從起點亮到箱庭外，外面那段越遠越淡
+function exitPath(){const px=RV.x||0,pz=RV.z||0,w=RV.w||1.4,c=RV.c||'#ffe0a0',ax=RV.dir==='x',a0=ax?px:pz,E=ax?X1:Z1,n=Math.ceil((E+3.5-a0)/.5),L=[];
+const tx=(()=>{const[k,x]=cvs(28,10);for(let j=0;j<10;j++)for(let i=0;i<28;i++){const u=Math.abs(i/27-.5)*2,v=(j===0||j===9?.45:1)*(u>.86?.35:u>.7?.75:1)*(.72+rnd()*.28);x.fillStyle=`rgba(255,255,255,${v.toFixed(2)})`;x.fillRect(i,j,1,1);}return T(k);})();
+for(let i=0;i<n;i++){const a=a0+(i+.5)*.5,o=Math.max(0,a-E),fd=Math.max(0,1-o/3.5),y=F+(a>E+.05?.02:a>E-.42?.135:.045);const B=new THREE.MeshBasicMaterial({color:shade(c,-.25),map:tx,transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),G2=addM(c,0,tx),q=[];
+[B,G2].forEach((m,j)=>{const p=add(new THREE.PlaneGeometry(w,.46),m,null,ax?[a,y+j*.006,pz]:[px,y+j*.006,a]);p.rotation.set(-Math.PI/2,0,ax?Math.PI/2:0);p.visible=false;p.renderOrder=3+j;q.push(p);});L.push({q,B,G2,fd});}
+const SPK=[];for(let i=0;i<12;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));s.scale.set(.07,.07,1);s.visible=false;room.add(s);SPK.push({s,a:rnd(),o:(rnd()-.5)*w,p:rnd()});}
+const ml=Math.min((E-a0)/2,2);doorL.position.set(ax?px+ml:px,F+.9,ax?pz:pz+ml);doorL.color.set(c);let t=-1;
+return{dist:(x,z)=>ax?rectD(x,z,px,pz-w/2,E+9,pz+w/2):rectD(x,z,px-w/2,pz,px+w/2,E+9),
+open(){t=0;},reset(){t=-1;L.forEach(b=>b.q.forEach(p=>p.visible=false));SPK.forEach(b=>b.s.visible=false);doorL.intensity=0;},
+tick(dt){if(t<0)return;t+=dt;L.forEach((b,i)=>{const k=Math.min(1,Math.max(0,(t-i*.11)/.35)),wv=.78+.22*Math.sin(t*2.6-i*.55);b.q.forEach(p=>p.visible=k>0);b.B.opacity=.5*k*b.fd;b.G2.opacity=.75*k*b.fd*wv;});
+doorL.intensity=Math.min(1.3,t*.8)*(.9+.1*Math.sin(t*2.6));SPK.forEach(b=>{const u=(t*.3+b.p)%1,a=a0+b.a*(E-a0);b.s.visible=t>1.2;b.s.position.set(ax?a:px+b.o,F+.1+u*1.3,ax?pz+b.o:a);b.s.material.opacity=Math.sin(Math.PI*u)*.9;});}};}
+// 地板打開的井口（well 石砌井圈、石板滑開）或活板門（trapdoor 木門往後掀），往下看得到發光的井壁和鐵梯
+function exitHatch(){const r=HT.r,c=RV.c||'#4fc3d8',tr=HT.trap,g=new THREE.Group();g.position.set(HT.x,F,HT.z);room.add(g);const dp=1.2,hid=[];
+const[wc,wx]=cvs(64,32),[ec,ex]=cvs(1,32);if(tr){wx.fillStyle='#5a4230';wx.fillRect(0,0,64,32);for(let i=0;i<8;i++){wx.fillStyle=shade('#6a4c34',(rnd()-.5)*.3);wx.fillRect(i*8,0,7,32);}}else{wx.fillStyle='#3a3c3a';wx.fillRect(0,0,64,32);for(let j=0;j<5;j++)for(let i=-1;i<8;i++){wx.fillStyle=shade('#82847c',(rnd()-.5)*.35);wx.fillRect(i*8+(j%2?4:0),j*6.4,7,5.4);}}
+for(let j=0;j<32;j++){const v=Math.round(Math.pow(j/31,1.7)*8)/8;ex.fillStyle=`rgb(${v*255},${v*255},${v*255})`;ex.fillRect(0,j,1,1);}
+const wm=M(tr?'#a8a8a8':'#707070',{map:T(wc),e:c,em:T(ec)}),bm=glowM(new THREE.Color(c).lerp(new THREE.Color('#ffffff'),.12).getHex());wm.emissiveIntensity=1.1;
+if(tr){const q=r-.01;[[0,-q,0],[0,q,Math.PI],[-q,0,Math.PI/2],[q,0,-Math.PI/2]].forEach(k=>{add(new THREE.PlaneGeometry(q*2,dp),wm,g,[k[0],-dp/2,k[1]]).rotation.y=k[2];});add(new THREE.PlaneGeometry(q*2,q*2),bm,g,[0,-dp+.02,0]).rotation.x=-Math.PI/2;}
+else{add(new THREE.CylinderGeometry(r-.01,r-.01,dp,20,1,true),wm,g,[0,-dp/2,0]);add(new THREE.CircleGeometry(r-.01,20),bm,g,[0,-dp+.02,0]).rotation.x=-Math.PI/2;}
+const ir=M('#2a2a2e'),pd=DEF;DEF=g;[-.2,.2].forEach(x=>bx(x-.025,-dp,-r*.94,x+.025,.02,-r*.94+.05,ir));for(let i=0;i<4;i++)bx(-.2,-.15-i*.28,-r*.94,.2,-.1-i*.28,-r*.94+.06,ir);
+const rim=new THREE.Group(),lid=new THREE.Group();g.add(rim,lid);DEF=rim;
+if(tr){const k=M('#4a3222');[[-r-.14,-r-.14,r+.14,-r],[-r-.14,r,r+.14,r+.14],[-r-.14,-r,-r,r],[r,-r,r+.14,r]].forEach(q=>bx(q[0],0,q[1],q[2],.08,q[3],k));
+lid.position.set(0,.09,-r);DEF=lid;const n=5;for(let i=0;i<n;i++){const w=r*2/n;bx(-r+i*w+.01,0,0,-r+(i+1)*w-.01,.09,r*2,M(shade('#7a5636',(rnd()-.5)*.25)));}[.35,r*2-.35].forEach(z=>bx(-r+.06,.09,z-.08,r-.06,.13,z+.08,k));const rg=add(new THREE.TorusGeometry(.13,.03,5,10),ir,lid,[0,.12,r*2-.18]);rg.rotation.x=Math.PI/2;}
+else{const N=12;for(let j=0;j<2;j++)for(let i=0;i<N;i++){const a=(i+j*.5)/N*Math.PI*2,m=add(new THREE.BoxGeometry(.24,.23,(r+.14)*Math.PI*2/N-.03),M(shade('#8c8c86',(rnd()-.5)*.3)),rim,[Math.cos(a)*(r+.12),.12+j*.24,Math.sin(a)*(r+.12)]);m.rotation.y=-a;}
+DEF=lid;const st=M('#7c7c76');add(new THREE.CylinderGeometry(r+.1,r+.12,.13,18),st,lid);add(new THREE.TorusGeometry(r*.55,.03,4,16),M('#5a5a56'),lid,[0,.07,0]).rotation.x=Math.PI/2;bx(-.3,.06,-.04,.3,.1,.04,M('#5a5a56'));}
+DEF=pd;
+const bt=(()=>{const[k,x]=cvs(2,32);for(let j=0;j<32;j++){x.fillStyle=`rgba(255,255,255,${Math.pow(j/31,1.6).toFixed(3)})`;x.fillRect(0,j,2,1);}return T(k);})(),ray=[];[[1,1.25,.13],[.55,.7,.1]].forEach(q=>{const m=add(new THREE.CylinderGeometry(r*q[1],r*q[0]*.95,3,tr?4:20,1,true,tr?Math.PI/4:0),addM(c,0,bt),g,[0,1.3,0]);if(tr)m.scale.set(1.35,1,1.35);m.renderOrder=6;ray.push([m.material,q[2]]);});
+const SPK=[];for(let i=0;i<10;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({color:c,transparent:true,opacity:0,depthWrite:false}));s.scale.set(.07,.07,1);g.add(s);SPK.push({s,a:rnd()*6.28,d:rnd()*r*.7,p:rnd()});}
+doorL.position.set(HT.x+.3,F+1.7,HT.z+.3);doorL.color.set(c);doorL.distance=7;let t=-1;g.visible=false;
+return{dist:(x,z)=>tr?rectD(x,z,HT.x-r-.14,HT.z-r-.14,HT.x+r+.14,HT.z+r+.14):Math.max(0,Math.hypot(x-HT.x,z-HT.z)-r-.24),
+open(){t=0;},reset(){t=-1;g.visible=false;HT.plug.visible=true;doorL.intensity=0;},
+tick(dt){if(t<0)return;t+=dt;g.visible=true;HT.plug.visible=false;const a=ease(t/.8),b=Math.min(1,Math.max(0,(t-1)/1.5)),e=b*b*(3-2*b);
+if(tr){rim.position.y=-.1*(1-a);lid.position.y=.09-.1*(1-a);lid.rotation.x=-e*1.95;}
+else{rim.position.y=-.5*(1-a);rim.visible=t>.02;// 石板先跟著井圈升起來，再往左滑開，最後斜靠在井圈旁邊
+const sl=Math.min(1,e/.6),fa=Math.max(0,(e-.6)/.4),th=1.3*fa,R=r+.12,ex2=-(r+.3+Math.cos(1.3)*R),sx=-R*1.15*sl;lid.position.set(sx+(ex2-sx)*fa,(.56-.5*(1-a))*(1-fa)+(Math.sin(1.3)*R+.04)*fa,0);lid.rotation.z=th;}
+const k=e*(.9+.1*Math.sin(t*2.1)+.04*Math.sin(t*5.3));doorL.intensity=.75*k;wm.emissiveIntensity=(tr?.75:1)*k+.03;ray.forEach(q=>q[0].opacity=q[1]*k);SPK.forEach(q=>{const u=(t*.22+q.p)%1;q.s.position.set(Math.cos(q.a+t*.3)*q.d,-.8+u*3,Math.sin(q.a+t*.3)*q.d);q.s.material.opacity=Math.sin(Math.PI*u)*e;});}};}
+const XT=XK==='car'?exitCar():XK==='path'?exitPath():XK==='hatch'?exitHatch():null;
+// 房間完成時，站在出口上的棋子先讓開（GM 已經檢查過，這是保險）
+const HOME=[[tFig,FP.clone()],[mFig,MP.clone()]];
+function makeWay(){if(!XT)return;HOME.forEach(([g])=>{const p=g.position;if(!inExit(p.x,p.z))return;const q=freeAt([p.x,p.z],p);p.x=q[0];p.z=q[1];syncFig();});
+PCS.forEach(q=>{const p=q.g.position;if(q.ts<=0||!inExit(p.x,p.z))return;const a=freeAt([p.x,p.z],p);q.to=V(a[0],F,a[1]);});}
+function syncFig(){FP.copy(tFig.position);MP.copy(mFig.position);VW.t.t.set(FP.x,FP.y+1.75,FP.z);VW.m.t.set(MP.x,MP.y+1.8,MP.z);}
 // ===== 狀態與規則 =====
 const RUN=ROOM.run||{title:'調查',goal:'',no:1,total:6};
 const CK=RUN.clock||'夜色';
@@ -2740,7 +2829,8 @@ const ofB=(pc,sk)=>{const o=ofx(pc);return o&&o.bonus[sk]||0;};
 const ofTag=(pc,sk)=>{const b=ofB(pc,sk);return b?`（${ofx(pc).name} +${b}）`:'';};
 const G0=JSON.stringify(Object.assign({inv:[],clues:[],night:0,pc:DEFPC,note:'',legends:[],legOut:{}},ROOM.state||{},{cleared:false,over:false,timeup:false,who:0,luck:0}));
 const HS=ROOM.hs||[];
-const TALK=Object.assign({early:['……'],mid:[],late:[],low:[],done:[]},ROOM.talk||{});
+// 值寫成字串時當成只有一句，不然會把字串拆開、每次只說一個字
+const TALK={};['early','mid','late','low','done'].forEach(k=>TALK[k]=[].concat((ROOM.talk||{})[k]||[]).filter(Boolean));if(!TALK.early.length)TALK.early=['……'];
 const EV=ROOM.events||{};
 const SAY={tok:['主人，請看這個。','找到了。','果然藏著東西。'],tf:['……抱歉，我什麼也沒看出來。','再給我一點時間就好。'],mok:['不愧是主人。','主人的眼光真好。'],mf:['沒關係，換我試試看吧？','主人別急，我們慢慢來。'],bad:['主人，請待在我身後。','……主人，您還好嗎？'],
 aok:['{n}，好孩子！','做得好，{n}！','{n}真聰明呢。'],af:['{n}也不知道呢……','沒關係的，{n}。'],hit:['主人！','……還撐得住。','不准碰主人！'],win:['……結束了。主人沒受傷吧？','呼……我們贏了。'],hok:['謝謝您，{n}。','{n}，幫了大忙。','做得很好，{n}。'],hf:['別勉強，{n}，傷口會裂開的。','沒關係，{n}，換我們來。']};
@@ -2751,6 +2841,8 @@ const AS=a=>AST[a.key]||(AST[a.key]={done:false,fail:{},pushed:{}});
 const has=s=>G.clues.some(c=>c.includes(s))||G.inv.some(c=>c.includes(s));
 const any=v=>(Array.isArray(v)?v:[v]).some(has);
 const reqOK=a=>!a.req||any(a.req);
+// v2.0 unless：手上已經有其中一樣，還沒做過的行動就不出現
+const gone=a=>!!a.unless&&!AS(a).done&&any(a.unless);
 const isAuto=a=>a.auto===true||(typeof a.auto==='string'||Array.isArray(a.auto))&&any(a.auto);
 const PC=()=>G.pc[G.who]||G.pc[0];
 const luckP=()=>G.pc.find(p=>p.ally&&ALLY[p.kind]&&ALLY[p.kind].luck&&p.hp>0);
@@ -2761,9 +2853,9 @@ const SANP=()=>G.pc.filter(p=>!p.ally||LG(p));
 const RLEG=ROOM.legend||{};
 const pickR=a=>a[Math.floor(Math.random()*a.length)];
 const canSk=(p,a)=>!p.ally||LG(p)||p.sk[a.sk]!=null||isAuto(a);
-function canDo(a,pc){const st=AS(a);if(!reqOK(a))return null;if(st.done)return '已完成';if(!canSk(pc,a))return pc.name+'不會'+a.sk;if(!a.retry&&st.fail[pc.id])return pc.name+'已經失敗了，換人試試';return '';}
-const hsDone=h=>h.acts.every(a=>{const s=AS(a);if(s.done)return true;if(!reqOK(a))return true;if(a.retry)return false;return G.pc.filter(p=>canSk(p,a)).every(p=>s.fail[p.id]);});
-const exitAv=h=>h.acts.some(a=>a.exit&&reqOK(a)&&!AS(a).done);
+function canDo(a,pc){const st=AS(a);if(!reqOK(a))return null;if(st.done)return '已完成';if(gone(a))return null;if(!canSk(pc,a))return pc.name+'不會'+a.sk;if(!a.retry&&st.fail[pc.id])return pc.name+'已經失敗了，換人試試';return '';}
+const hsDone=h=>h.acts.every(a=>{const s=AS(a);if(s.done)return true;if(!reqOK(a)||gone(a))return true;if(a.retry)return false;return G.pc.filter(p=>canSk(p,a)).every(p=>s.fail[p.id]);});
+const exitAv=h=>h.acts.some(a=>a.exit&&reqOK(a)&&!gone(a)&&!AS(a).done);
 function hint(){if(G.cleared)return null;for(const h of ROOM.hints||[]){if(h.has&&!any(h.has))continue;if(h.notDone&&AST[h.notDone]&&AST[h.notDone].done)continue;return h.say;}return null;}
 let lastTalk='';
 function talk(){let p;const h=hint();if(FT)p=['主人，小心牠的動作。','別慌，一次一下。我在這裡。','……牠也會痛的，繼續！'];else if(h&&Math.random()<.5)p=[h];else if(G.cleared&&TALK.done.length)p=TALK.done;else if(HUM().some(x=>x.san<50)&&TALK.low.length)p=TALK.low.concat(TALK.mid);else{const n=G.night-N0;p=n>=6&&TALK.late.length?TALK.late:n>=3&&TALK.mid.length?TALK.mid:TALK.early;}
@@ -2788,7 +2880,7 @@ const skillOf=(pc,a)=>Math.max(0,(pc.ally&&!LG(pc)?(pc.sk[a.sk]||0):(pc.sk[a.sk]
 function tickNight(){G.night++;const e=EV[G.night];if(e&&!G.cleared){log(e.t,'event');flickT=1.6;if(e.san)SANP().forEach(p=>sanCheck(p,e.san));if(e.hp)HUM().forEach(p=>{p.hp=Math.max(0,p.hp-dice(e.hp));});if(e.leave)legGo(e.leave);if(e.monster&&!FT)pendM=e.monster;}
 const lim=RUN.limit;if(lim&&!G.cleared&&!G.timeup){const left=lim-G.night;if(left===5)log(`（${CK}只剩 5 格了……）`,'event');if(left<=0){G.over=true;G.timeup=true;log(RUN.timeT||`${CK}走到了盡頭。來不及了……`,'event');}}}
 function checkOver(){if(!G.over&&HUM().some(p=>p.hp<=0||p.san<=0)){G.over=true;log('有人撐不下去了。這次的調查，到此為止。','event');}}
-function clearRoom(){G.cleared=true;door.visible=RV.show!==false;if(EX.say)say(EX.say);log(EX.log||'房間完成。','get');}
+function clearRoom(){G.cleared=true;door.visible=RV.show!==false&&!XT;if(XT){makeWay();XT.open();if(view!=='room')setView('room');}if(EX.say)say(EX.say);log(EX.log||'房間完成。','get');}
 // ===== 結果套用（物品、線索、生命、理智、夥伴、怪物） =====
 // 回復的對象：結果寫了 who 就照 who；否則行動按鈕上寫了誰的名字就給誰（例如「幫主人包紮」）；
 // 急救、心理學沒寫名字時，給傷得最重（理智最低）的人；其餘情況是行動的人自己。
@@ -2808,7 +2900,8 @@ if(o.sanAll)SANP().forEach(p=>sanCheck(p,o.sanAll));if(o.leave)legGo(o.leave);}
 function addAlly(spec){const k=typeof spec==='string'?{kind:spec}:spec;if(LEG[k.kind])return addLegend(k);const kind=ALLY[k.kind]?k.kind:'dog',d=ALLY[kind];let n=1;while(G.pc.some(p=>p.id==='a'+n))n++;
 const hM=k.hp||d.hp,p={id:'a'+n,ally:true,kind,name:k.name||d.name,hp:k.cur!=null?k.cur:k.hp?hM:(d.cur||hM),hpM:hM,sk:Object.assign({},d.sk,k.sk||{}),atk:k.atk||d.atk,dmg:k.dmg||d.dmg};
 G.pc.push(p);log(`${p.name}成為了我們的夥伴！（${Object.keys(p.sk).map(s=>s+' '+p.sk[s]).join('、')}）`,'get');showAlly(p,k.at);say(k.say||fm(pickR(['{n}要跟我們一起走嗎？……好，那就拜託你了。','主人，{n}好像很喜歡您呢。']),p.name));}
-function showAlly(p,at){const i=G.pc.filter(x=>x.ally).indexOf(p);AM[p.id]=spawn(p.kind,at||SLOT[i%SLOT.length],Math.PI/4+.3,FS);}
+// 沒寫 at 就用 allyAt 裡第一個沒人站的格子
+function showAlly(p,at){const i=G.pc.filter(x=>x.ally).indexOf(p),L=pieces();AM[p.id]=spawn(p.kind,freeAt(at||SLOT.find(s=>!hit(s[0],s[1],L)&&!(G.cleared&&inExit(s[0],s[1])))||SLOT[i%SLOT.length]),Math.PI/4+.3,FS);}
 function allyLeave(p){if(LG(p))return legLeave(p,'down');log(fm(LEAVE[p.kind]||LEAVE.dog,p.name),'event');if(AM[p.id])AM[p.id].ts=0;delete AM[p.id];const i=G.pc.indexOf(p);if(i>=0)G.pc.splice(i,1);if(G.who>=G.pc.length)G.who=0;if(view==='a')setView('room');}
 // ===== 傳奇夥伴（v1.5） =====
 // 加入：一局最多 2 位；已經在隊上、或這局退場過的不會再加入。數值一律用 LEG 的
@@ -2832,7 +2925,7 @@ function legGo(lv){Object.keys(lv||{}).forEach(k=>{const p=G.pc.find(q=>LG(q)&&q
 // HP 掉到一半以下：有退路就撤退，沒有就留下來
 function legCheck(p){const d=LG(p);if(!d||!d.flee||p.hp<=0||p.hp*2>p.hpM)return;if(canRun())legLeave(p,'hurt');else legStay(p);}
 // 渡鴉低語沒寫線索時，自己挑一條：這個房間還沒拿到、優先挑能解開其他行動（req／auto）的
-function abClue(){const keys=[],C=[];HS.forEach(h=>h.acts.forEach(a=>{if(AS(a).done)return;[].concat(a.req||[],typeof a.auto==='boolean'?[]:a.auto||[]).forEach(k=>keys.push(k));
+function abClue(){const keys=[],C=[];HS.forEach(h=>h.acts.forEach(a=>{if(AS(a).done||gone(a))return;[].concat(a.req||[],typeof a.auto==='boolean'?[]:a.auto||[]).forEach(k=>keys.push(k));
 ['great','ok'].forEach(t=>{const o=a.r&&a.r[t];if(o)[].concat(o.clue||[]).forEach(c=>{if(!G.clues.includes(c)&&!C.includes(c))C.push(c);});});}));
 return C.find(c=>keys.some(k=>c.includes(k)))||C[0]||null;}
 const abOf=p=>{const d=LG(p);if(!d||!d.ab||d.ab.passive||d.ab.combat||(p.used||[]).includes(d.ab.id))return null;const o=(ROOM.ability||{})[d.ab.id];return{d,ab:d.ab,o,ok:!!(o&&(o.clue||o.items))||!!abClue()};};
@@ -2857,7 +2950,7 @@ $('vL').innerHTML=L.map(p=>`<button data-v="L${p.id}" aria-pressed="${view==='L'
 $('vL').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>setView(b.dataset.v));}
 // ===== 戰鬥 =====
 function startFight(spec,a){const k=typeof spec==='string'?{kind:spec}:spec,kind=MON[k.kind]?k.kind:'shadow',d=MON[kind],m=Object.assign({},d,k,{kind});m.name=k.name||d.name;m.hpM=m.hp;
-const at=k.at||[0,-.6],mid=FP.clone().add(MP).multiplyScalar(.5);
+const at=freeAt(k.at||[0,-.6],null,kind==='palewhale'),mid=FP.clone().add(MP).multiplyScalar(.5);
 FT={m,q:spawn(kind,at,Math.atan2(mid.x-at[0],mid.z-at[1]),m.scale||FS),src:a,i:0,order:[]};sel=null;flickT=1.4;if(m.poof)burst(at[0],at[1],m.poof);
 log(m.t||`${m.name}出現了！`,'event');say(m.say||pickR(['主人，退後！','……來了。主人，準備好。']));
 if(k.legL){const lq=G.pc.find(x=>x.id===k.legL.id);if(lq)setTimeout(()=>{if(!G.over)sayL(lq,k.legL.s);},1600);}
@@ -2921,7 +3014,7 @@ showDice(r,ab.name,ab.ok,lv,()=>{busy=false;log(`${d.short}｜${ab.name}（被�
 if(ok){log(pickR(d.luckT),'get');finish(h,a,'ok',pc,push,lucky,1);sayL(pc,pickR(d.luckL));return;}
 finish(h,a,t,pc,push,lucky);impCall(pc);});return true;}
 let NEXTM=[];// 排隊等著出場的怪物（戰鬥中又被召喚的）
-function nearAt(p){const q=AM[p.id],P=q?q.g.position:FP,d=V((X1-5)/2-P.x,0,(Z1-5)/2-P.z);if(d.length()<.01)d.set(1,0,0);d.normalize().multiplyScalar(1.5);return[cl(P.x+d.x),cl(P.z+d.z)];}
+function nearAt(p){const q=AM[p.id],P=q?q.g.position:FP,d=V((X1-5)/2-P.x,0,(Z1-5)/2-P.z);if(d.length()<.01)d.set(1,0,0);d.normalize().multiplyScalar(1.7);return[cl(P.x+d.x),cl(P.z+d.z)];}
 function impCall(p){if(G.over||G.cleared)return;const d=LG(p);log(pickR(d.oopsT),'event');sayL(p,pickR(d.oopsL),true);
 const q=G.pc.find(q=>q!==p&&LG(q)&&LG(q).impL);
 const sp={kind:'imp',at:nearAt(p),legL:q?{id:q.id,s:pickR(LG(q).impL)}:null};
@@ -2966,8 +3059,8 @@ h=`<div class="ph"><b><i class="ti ti-skull" aria-hidden="true"></i> 戰鬥：${
 <p class="desc">${busy?(p?'……':`${m.name}的回合……`):`輪到 <b>${p.name}</b> 行動。每一輪大家各行動一次，然後${m.name}反擊。`}</p><div class="acts">${b}</div>`;}
 else if(sel){const acts=sel.acts.map((a,i)=>{const why=canDo(a,pc);if(why===null)return '';const s0=skillOf(pc,a),lab=isAuto(a)?'不需擲骰':`${a.sk} ${a.diff==='hard'?Math.floor(s0/2)+'%（困難）':a.diff==='extreme'?Math.floor(s0/5)+'%（極難）':s0+'%'}${ofTag(pc,a.sk)}`;
 return `<button class="act" data-a="${i}" ${why||busy?'disabled':''}><i class="ti ti-${a.exit?'door':'dice-5'}" aria-hidden="true"></i> ${a.k}<small>${why||lab}</small></button>`;}).join('');
-const pu=G.push&&G.push.h===sel&&G.push.pc===pc.id?`<button id="bPush" class="act push" ${busy?'disabled':''}><i class="ti ti-flame" aria-hidden="true"></i> 孤注一擲：再試一次「${G.push.a.k}」<small>失敗的話會更糟</small></button>`:'';
-const lk=luckP();const lu=lk&&G.push&&G.push.h===sel&&G.push.pc===pc.id&&!G.luck?`<button id="bLuck" class="act luck" ${busy?'disabled':''}><i class="ti ti-clover" aria-hidden="true"></i> ${lk.name}的好運：重擲「${G.push.a.k}」<small>這個房間限一次・不花${CK}・結果照常</small></button>`:'';
+const pg=G.push&&gone(G.push.a),pu=!pg&&G.push&&G.push.h===sel&&G.push.pc===pc.id?`<button id="bPush" class="act push" ${busy?'disabled':''}><i class="ti ti-flame" aria-hidden="true"></i> 孤注一擲：再試一次「${G.push.a.k}」<small>失敗的話會更糟</small></button>`:'';
+const lk=luckP();const lu=!pg&&lk&&G.push&&G.push.h===sel&&G.push.pc===pc.id&&!G.luck?`<button id="bLuck" class="act luck" ${busy?'disabled':''}><i class="ti ti-clover" aria-hidden="true"></i> ${lk.name}的好運：重擲「${G.push.a.k}」<small>這個房間限一次・不花${CK}・結果照常</small></button>`:'';
 h=`<div class="ph"><b>${sel.name}</b><button id="bBack" class="mini"><i class="ti ti-arrow-left" aria-hidden="true"></i> 返回</button></div><p class="desc">${sel.desc}</p><div class="acts">${acts}${lu}${pu}</div>`;}
 else{const ab=G.pc.filter(p=>abOf(p)).map(p=>{const q=abOf(p);return `<button class="act leg" data-ab="${p.id}" ${busy||!q.ok?'disabled':''}><i class="ti ti-${q.ab.icon||'sparkles'}" aria-hidden="true"></i> ${q.ab.name}（${q.d.short}）<small>${q.ok?q.ab.note.replace('{ck}',CK):'這裡沒有能買的情報'}</small></button>`;}).join('');
 h=`<p class="desc">點箱庭裡的 ? 標記，或從下面選一個地方調查。現在行動的是 <b>${pc.name}</b>，點上面的角色卡可以換人。</p><div class="acts wrap">${HS.map((x,i)=>`<button class="chip" data-h="${i}">${x.name}${exitAv(x)?' ！':hsDone(x)?' ✓':''}</button>`).join('')}</div>${ab?`<div class="acts" style="margin-top:8px">${ab}</div>`:''}`;}
@@ -3024,7 +3117,7 @@ $('hud').textContent=`${RUN.title}・${ROOM.name}　${ROOM.time||''}`;
 let N0=0;
 // v1.6 駕駛升格為通用技能：舊狀態碼裡少的技能用預設值補上；傳奇夥伴的數值一律用 LEG 的
 function fixPC(){G.pc.forEach(p=>{const d=LG(p);if(d){p.sk=Object.assign({},d.sk);return;}if(p.ally)return;const D=DEFPC.find(q=>q.id===p.id);if(D)Object.keys(D.sk).forEach(k=>{if(p.sk[k]==null)p.sk[k]=D.sk[k];});});}
-function init(){ADDED.clear();const keepNote=G?G.note:null;G=JSON.parse(G0);fixPC();NEXTM=[];if(keepNote!=null)G.note=keepNote;$('note').value=G.note||'';N0=G.night;AST={};sel=null;busy=false;FT=null;pendM=null;door.visible=false;doorL.intensity=0;$('log').innerHTML='';
+function init(){ADDED.clear();const keepNote=G?G.note:null;G=JSON.parse(G0);fixPC();NEXTM=[];if(keepNote!=null)G.note=keepNote;$('note').value=G.note||'';N0=G.night;AST={};sel=null;busy=false;FT=null;pendM=null;door.visible=false;doorL.intensity=0;if(XT){XT.reset();HOME.forEach(q=>q[0].position.copy(q[1]));syncFig();}$('log').innerHTML='';
 PCS.forEach(q=>room.remove(q.g));PCS.length=0;AM={};STAY=new Set();legKey='';G.pc.filter(p=>p.ally).forEach(p=>showAlly(p));setView('room');
 if(RUN.no===1&&RUN.goal)log('目標：'+RUN.goal,'get');if(RUN.no===1&&RUN.limit)log(`時限：${CK}到 ${RUN.limit} 之前完成。每做一次行動、每打一輪，${CK}都會加 1。`,'get');
 (ROOM.intro||[]).forEach(x=>log(Array.isArray(x)?x[0]:x,Array.isArray(x)?x[1]:'narr'));
@@ -3038,8 +3131,9 @@ const g=VW[view]||VW.room,k=Math.min(1,dt*4);ct.lerp(g.t,k);VS+=(g.s-VS)*k;
 if(bubT>0){bubT-=dt;if(bubT<=0)$('bub').style.display='none';}
 cam.position.set(ct.x+Math.sin(az)*Math.cos(elv)*60,ct.y+Math.sin(elv)*60,ct.z+Math.cos(az)*Math.cos(elv)*60);cam.lookAt(ct);
 mk.forEach((s,i)=>{s.position.y=s.userData.h.pos[1]+Math.sin(tt*3+i)*.08;});
-for(let i=PCS.length-1;i>=0;i--){const q=PCS[i];q.s+=(q.ts-q.s)*Math.min(1,dt*5);q.g.scale.setScalar(Math.max(.001,q.s));if(q.g.userData.tick)q.g.userData.tick(tt+i);if(q.ts===0&&q.s<.01){room.remove(q.g);PCS.splice(i,1);}}
+for(let i=PCS.length-1;i>=0;i--){const q=PCS[i];q.s+=(q.ts-q.s)*Math.min(1,dt*5);q.g.scale.setScalar(Math.max(.001,q.s));if(q.to)q.g.position.lerp(q.to,Math.min(1,dt*4));if(q.g.userData.tick)q.g.userData.tick(tt+i);if(q.ts===0&&q.s<.01){room.remove(q.g);PCS.splice(i,1);}}
 if(G.cleared&&door.visible){const wv=1.5+.45*Math.sin(tt*2.1)+.25*Math.sin(tt*5.3);doorL.intensity+=(wv-doorL.intensity)*Math.min(1,dt*3);door.material.emissiveIntensity=.8+.3*Math.sin(tt*2.6);}
+if(XT)XT.tick(dt);
 for(const q of steam){q.t+=dt*.35;if(q.t>1){q.t-=1;q.ox=Math.random()*.2-.1;}const s=.08+q.t*.12,wp=q.g.localToWorld(V(q.ox+Math.sin(q.t*6)*.05,.4+q.t*1.1,0));q.sp.scale.set(s,s,1);q.sp.position.copy(wp);q.sp.material.opacity=Math.sin(Math.PI*q.t)*.7;}
 ANIM.forEach(f=>f(tt));R.render(S,cam);requestAnimationFrame(loop);}
 requestAnimationFrame(loop);
