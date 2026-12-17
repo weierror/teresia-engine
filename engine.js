@@ -1112,9 +1112,9 @@ add(new THREE.CylinderGeometry(.5,.5,.12,18),M(o.cc||'#d8c090'),null,[0,1.0,.05]
 sunrays(o){const n=o.n||4,c=o.c||'#ffd890',R=[],tilt=o.tilt==null?.55:o.tilt;for(let i=0;i<n;i++){const m=glowM(c,.06+rnd()*.05),w=.5+rnd()*.7;[0,Math.PI/2].forEach(ry=>{const p=add(new THREE.PlaneGeometry(w,8.5),m,null,[(i-(n-1)/2)*1.1,(o.y||3.2),0]);p.rotation.set(0,ry,tilt);});R.push([m,m.opacity,rnd()*6]);}
 ANIM.push(t=>R.forEach(q=>q[0].opacity=q[1]*(.75+.25*Math.sin(t*.4+q[2]))));},
 // 冷凍血庫
-bloodrack(o){const w=o.w||2.4,d=o.d||.7,h=o.h||4,ns=o.n||4,st=M('#6a767e'),fz=M('#eef4f8'),dk=M('#7a0a10'),tube=M('#9a1018'),[lx,lt]=canvasTex(8,12);lx.fillStyle='#8a0a12';lx.fillRect(0,0,8,12);lx.fillStyle='#f4f4f0';lx.fillRect(1,3,6,5);lx.fillStyle='#2a2a2a';lx.fillRect(2,4,4,1);lx.fillRect(2,6,3,1);const bm=M('#ffffff',{map:lt});
+bloodrack(o){const w=o.w||2.4,d=o.d||.7,h=o.h||4,ns=o.n||4,st=M('#6a767e'),fz=M('#eef4f8'),dk=M('#7a0a10'),tube=M('#9a1018'),[lx,lt]=canvasTex(8,12);lx.fillStyle='#8a0a12';lx.fillRect(0,0,8,12);lx.fillStyle='#f4f4f0';lx.fillRect(1,3,6,5);lx.fillStyle='#2a2a2a';lx.fillRect(2,4,4,1);lx.fillRect(2,6,3,1);const bm=M('#ffffff',{map:lt}),ic=o.ice?['#bfe6f4','#9fd2ea','#dff3fa'].map(q=>M(q)):0,tg=o.ice&&M('#f4f4f0');
 [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(p=>bx(p[0]*w/2-.04,0,p[1]*d/2-.04,p[0]*w/2+.04,h,p[1]*d/2+.04,st));
-for(let s=0;s<ns;s++){const y=.25+s*(h-.4)/(ns-1);bx(-w/2,y,-d/2,w/2,y+.05,d/2,st);bx(-w/2,y+.05,-d/2,w/2,y+.08,d/2,fz);if(s===ns-1)continue;const nb=Math.floor((w-.1)/.26);for(let i=0;i<nb;i++){if(rnd()<.12)continue;const X=-w/2+.18+i*.26,ht=.5+rnd()*.12,b=add(new THREE.BoxGeometry(.2,ht,.42),[bm,bm,dk,dk,bm,bm],null,[X,y+.08+ht/2,(rnd()-.5)*.08]);b.rotation.z=(rnd()-.5)*.12;cyl(V(X,y+.08+ht,0),V(X+.05,y+.2+ht,.12),.012,.012,tube);}}},
+for(let s=0;s<ns;s++){const y=.25+s*(h-.4)/(ns-1);bx(-w/2,y,-d/2,w/2,y+.05,d/2,st);bx(-w/2,y+.05,-d/2,w/2,y+.08,d/2,fz);if(s===ns-1)continue;if(o.ice){const nc=Math.floor((w-.1)/.3);for(let i=0;i<nc;i++){if(rnd()<.12)continue;const X=-w/2+.2+i*.3,Y=y+.2,c=add(new THREE.CylinderGeometry(.11,.11,d*.9,8),ic[Math.floor(rnd()*3)],null,[X,Y,0]);c.rotation.x=Math.PI/2;add(new THREE.BoxGeometry(.12,.09,.01),tg,null,[X,Y,d*.45+.01]);}continue;}const nb=Math.floor((w-.1)/.26);for(let i=0;i<nb;i++){if(rnd()<.12)continue;const X=-w/2+.18+i*.26,ht=.5+rnd()*.12,b=add(new THREE.BoxGeometry(.2,ht,.42),[bm,bm,dk,dk,bm,bm],null,[X,y+.08+ht/2,(rnd()-.5)*.08]);b.rotation.z=(rnd()-.5)*.12;cyl(V(X,y+.08+ht,0),V(X+.05,y+.2+ht,.12),.012,.012,tube);}}},
 bloodbin(o){const n=o.n||2,c=o.c||'#8a98a4',[fx,ft]=canvasTex(16,12);fx.fillStyle=c;fx.fillRect(0,0,16,12);for(let i=0;i<60;i++){fx.fillStyle=`rgba(255,255,255,${(.3+rnd()*.6).toFixed(2)})`;fx.fillRect(Math.floor(rnd()*16),Math.floor(rnd()*12),1,1);}fx.fillStyle=shade(c,-.45);fx.fillRect(0,0,16,1);fx.fillRect(0,11,16,1);fx.fillRect(0,0,1,12);fx.fillRect(15,0,1,12);fx.fillRect(5,3,6,2);fx.fillStyle='rgba(255,255,255,.75)';fx.fillRect(1,1,14,1);
 const bm=M('#ffffff',{map:ft}),rd=M('#8a0a12'),lb=M('#f0f0ea'),inner=M('#5a0810'),rim=M('#f4f8fa'),stack=Math.max(1,o.stack==null?Math.min(2,n):o.stack),cols=Math.ceil(n/stack);let i=0;
 for(let r=0;r<cols;r++)for(let s=0;s<stack&&i<n;s++,i++){const g=new THREE.Group();g.position.set((r-(cols-1)/2)*1.15,s*.72,0);g.rotation.y=(rnd()-.5)*.12;DEF.add(g);add(new THREE.BoxGeometry(1.05,.7,.75),bm,g,[0,.35,0]);
@@ -3709,16 +3709,16 @@ guns:[{n:'用「骨鋸」攻擊',dmg:'1d4',sk:'格鬥',v:45}],fist:{n:'近身攻
 ab:{id:'miracle',name:'召喚奇蹟',icon:'butterfly',summon:'puca',note:'不需擲骰・噗卡群加入隊伍・整場限一次',done:'這場冒險已經用過了'},
 // 戰鬥選項「因果律吞噬」：要有噗卡群在場，成功、失敗都扣牠們 2 HP
 eat:{id:'devour',name:'因果律吞噬',v:80,hp:'1d5',san:'1d5',night:1},
-look:['好了好了，乖乖站著，讓我看看傷口。','手套不能脫喔。……想看的話，先掛號。','你今天又沒睡飽吧？我看得出來喔。','噗卡說你身上有好玩的味道。別擔心，大概是稱讚。','以前的事？……我只記得你說給我聽的那些。','會痛就說一聲。忍耐又不會變成獎品。','特蕾西婭小姐，妳也要坐下來休息喔。'],
+look:['請先別動，讓我看看傷口。','手套……不能脫。對不起，這個我還說不清楚。','你今天又沒睡飽吧？我看得出來喔。','噗卡說你身上有好玩的味道。別擔心，大概是稱讚。','以前的事？……我只記得你說給我聽的那些。','會痛就說一聲，不用在我面前逞強。','我……真的幫得上忙嗎？','特蕾西婭小姐，妳也要坐下來休息喔。'],
 lookLow:['……沒事，我可是上夜班的人。','護理師不會先倒下的。……大概吧。','噗卡，別吵。我還站得住。'],
-hello:['晚安。今天是哪一位不乖，又受傷了？','我剛下夜班。走吧，路上說給我聽。','又見面了。先讓我看看，有沒有少一塊？'],
+hello:['晚安。兩位都平安嗎？我一直有點擔心。','我剛下夜班。走吧，路上說給我聽。','又見面了。謝謝你們還願意找我。'],
 join:['奎因小姐，有您在就安心多了。','奎因小姐，主人要是逞強，請儘管罵。'],
 okL:['看吧，一點都不痛。','好，下一位。','這點小事，比找血管簡單多了。'],ngL:['唉呀，今天手氣不太好。','別那樣看我，我也是會累的。'],
 ok:['不愧是奎因小姐。','好俐落的手法。'],ng:['沒關係，奎因小姐，換我們來。','奎因小姐，您是不是太累了？'],
 abT:['艾斯林拉緊手套，底下透出綠色的光。紋路一條一條亮了起來，空氣裡多了翅膀拍動的聲音。','「出來吧，別躲了。」艾斯林攤開雙手，綠光從手套的縫隙裡滿了出來，像一群醒過來的螢火蟲。'],
-abLine:['乖，來見見客人。','放心，代價早就付過了。','別盯著牠們看太久，會被捉弄喔。'],
+abLine:['出來吧，這兩位是我的恩人。','放心，代價早就付過了。','別盯著牠們看太久，會被捉弄喔。'],
 eatT:['艾斯林抬起手，手套發出綠光。噗卡張開小小的嘴，朝著空無一物的地方咬了下去。','「把剛才那些，都吃掉吧。」噗卡笑了起來，綠光掠過所有人的傷口。'],
-eatL:['好了，剛才那一下，沒有發生過。','乖，已經不痛了吧？','可能性而已，吃掉就沒有了。'],eatNg:['……牠今天好像不想聽話。','唉呀，吃錯了。'],
+eatL:['好了，剛才那一下，沒有發生過。','好了……已經不痛了，對吧？','可能性而已，吃掉就沒有了。'],eatNg:['……牠今天好像不想聽話。','唉呀，吃錯了。'],
 leave:{mad:'艾斯林慢慢脫下手套，盯著掌心的紋路：「……那個名字，到底是誰的？」她笑著走進黑暗裡，怎麼叫都沒有回頭。',
 down:'艾斯林扶著牆坐了下來，還不忘對我們笑一笑：「……換我當病人了呢。」我們把她安置在安全的地方，等待救援。'},
 bye:{mad:'奎因小姐！……不行，她聽不見了。',down:'奎因小姐，請好好休息。接下來換我們照顧您。'},
