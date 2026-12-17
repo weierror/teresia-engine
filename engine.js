@@ -3391,7 +3391,87 @@ return t=>{b.position.y=.26+Math.sin(t*.9)*.09;hg.rotation.set(.12+Math.sin(t*.5
 // 每隻眼睛各看各的，偶爾一起猛地盯住前方
 const st=f.ss(Math.sin(t*.55),.75,.9);LK.forEach((q,i)=>{const k=Math.floor(t*.7+i*.37),x=Math.sin(k*12.9+i*4.1)*.5,y=Math.sin(k*7.3+i*9.7)*.4;q.rotation.x+=((1-st)*y-q.rotation.x)*.18;q.rotation.y+=((1-st)*x-q.rotation.y)*.18;});cg.material.opacity=.7+.25*Math.sin(t*2.3);G1.material.opacity=.2+.07*Math.sin(t*1.7);G2.scale.setScalar(4.4*(1+.04*Math.sin(t*2.9)));F1.tick(t);F2.tick(t);
 MS.forEach((m,i)=>{const u=(t*.07+i/12)%1,a=i*2.4+t*.12;m.position.set(Math.sin(a)*(.6+u*1.5),.75+u*1.1,Math.cos(a)*(.6+u*1.2));m.scale.setScalar(1.1+u*1.6);m.material.opacity=.42*Math.sin(Math.PI*u);});DB.forEach((u,i)=>{const p=(t*u.v+u.y)%1,w=u.a+t*.1;dq.position.set(Math.sin(w)*u.r,.7+p*6.6,Math.cos(w)*u.r*.7);dq.rotation.set(t*.7+i,t*.5+i*2,i);dq.scale.setScalar(u.s*Math.sin(Math.PI*p)+.001);dq.updateMatrix();DM.setMatrixAt(i,dq.matrix);});DM.instanceMatrix.needsUpdate=true;};});}
-const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow,xiaoling:buildXiaoling,imp:buildImp,palewhale:buildPalewhale,noctis:buildNoctis,vittorio:buildVittorio,chihaya:buildChihaya,goth:buildGoth,moto:buildMoto,police:buildPolice,houndmaster:buildHoundmaster,ironfist:buildIronfist,kingpin:buildKingpin,bigfoot:buildBigfoot,mothfairy:buildMothfairy,hippie:buildHippie,arsonist:buildArsonist,sorcerer:buildSorcerer,gabriel:buildGabriel};
+// 噗卡（v2.7）：發著綠光的小精怪，尖耳朵、長尾巴、四片半透明的翅膀。艾斯林的肩膀上和噗卡群的棋子共用；回傳 {g,tick}
+function pucaFay(par,p,s,ph){const g=new THREE.Group();g.position.set(p[0],p[1],p[2]);g.scale.setScalar(s);par.add(g);const b=new THREE.Group();g.add(b);
+const C=M('#2f7d4a',{e:'#0f4a26'}),CD=M('#1c5434',{e:'#0a3018'}),EY=BM('#f2ffd0');
+// 身體微微弓著，一條腿彎起來；手腳細長
+sph(.1,C,b,[0,.1,0],[.95,1.25,.8]);sph(.085,C,b,[0,-.06,0],[1,.95,.85]);cyl(V(0,.2,0),V(0,.3,.01),.035,.03,C,b);
+[-1,1].forEach(k=>{cyl(V(k*.09,.17,0),V(k*.2,.05,.07),.026,.02,C,b);cyl(V(k*.2,.05,.07),V(k*.17,-.1,.17),.02,.014,CD,b);const kn=V(k*.09,-.27,k>0?.14:.04),an=V(k*.07,k>0?-.42:-.52,k>0?-.02:-.02);cyl(V(k*.05,-.09,0),kn,.042,.027,C,b);sph(.028,C,b,kn.toArray());cyl(kn,an,.026,.014,CD,b);sph(.026,CD,b,[an.x,an.y-.01,an.z+.03],[.8,.5,1.7]);});
+const tl=new THREE.CatmullRomCurve3([V(0,-.1,-.06),V(.03,-.26,-.2),V(.12,-.4,-.2),V(.22,-.42,-.12),V(.27,-.32,-.1)]);add(new THREE.TubeGeometry(tl,16,.013,5,false),CD,b);add(new THREE.OctahedronGeometry(.04),C,b,[.275,-.28,-.1],[.7,1.4,.7]);
+// 大頭、杏仁形的亮眼睛、尖耳朵、頭上翹起來的葉子狀頭髮
+const h=new THREE.Group();h.position.set(0,.4,.02);b.add(h);sph(.13,C,h,[0,0,0],[1,1.02,.95]);sph(.07,C,h,[0,-.075,.035],[.9,.8,.9]);
+[-1,1].forEach(k=>{const e=sph(.036,EY,h,[k*.056,.004,.106],[1.25,.72,.45]);e.rotation.z=k*.5;const a=add(new THREE.ConeGeometry(.042,.26,5),C,h,[k*.2,.06,-.02],[1,1,.5]);a.rotation.z=-k*1.1;});
+[[0,0],[-.06,.35],[.06,-.35],[0,.1]].forEach((q,i)=>{const a=add(new THREE.ConeGeometry(.04,.2,4),CD,h,[q[0],.15,-.02-i*.025],[1,1,.6]);a.rotation.set(-.5-i*.15,0,q[1]);});
+// 翅膀：葉脈狀的紋路，半透明，自己發光
+const tx=(()=>{const[c,x]=cvs(64,96);x.beginPath();x.moveTo(4,92);x.bezierCurveTo(0,50,22,8,58,3);x.bezierCurveTo(64,34,44,76,4,92);x.closePath();x.save();x.clip();const q=x.createLinearGradient(4,92,58,4);q.addColorStop(0,'rgba(60,210,120,.85)');q.addColorStop(.5,'rgba(110,255,170,.6)');q.addColorStop(1,'rgba(200,255,220,.8)');x.fillStyle=q;x.fillRect(0,0,64,96);x.strokeStyle='rgba(225,255,235,.95)';x.lineWidth=1.5;[[56,6],[50,30],[38,54],[24,16]].forEach(e=>{x.beginPath();x.moveTo(4,92);x.quadraticCurveTo(e[0]*.4,e[1]*.4+46,e[0],e[1]);x.stroke();});[.35,.55,.75].forEach(k=>{x.beginPath();x.arc(4,92,k*104,-1.5,-.5);x.stroke();});x.restore();x.beginPath();x.moveTo(4,92);x.bezierCurveTo(0,50,22,8,58,3);x.bezierCurveTo(64,34,44,76,4,92);x.closePath();x.lineWidth=2.5;x.strokeStyle='rgba(60,220,125,1)';x.stroke();return T(c);})();
+const WM=new THREE.MeshBasicMaterial({map:tx,transparent:true,side:THREE.DoubleSide,depthWrite:false}),WG=[];
+[-1,1].forEach(k=>[[.62,.92,-.12,.17],[.42,.6,-1.5,.08]].forEach((q,i)=>{const w=new THREE.Group(),r=new THREE.Group(),G=new THREE.PlaneGeometry(q[0],q[1]);G.translate(q[0]*.44,q[1]*.46,0);r.rotation.z=q[2];add(G,WM,r).renderOrder=4;w.add(r);w.position.set(k*.03,q[3],-.08-i*.01);w.scale.x=k;b.add(w);WG.push([w,k,i]);}));
+const gl=[[1.15,'#2fe07a',.5],[.55,'#b8ffcc',.28]].map(q=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex(),color:q[1],transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:q[2]}));m.scale.setScalar(q[0]*s);m.position.set(0,.1,-.02);g.add(m);m.scale.setScalar(q[0]);return m;});
+// 身邊飄落的光點
+const SP=[0,1,2,3,4].map(i=>{const m=add(new THREE.OctahedronGeometry(.022),BM('#b8ffcc'),g);return[m,i/5,i*2.4];});
+return{g,tick(t){const u=t+ph;b.position.y=Math.sin(u*1.9)*.05;b.rotation.z=Math.sin(u*1.1)*.08;b.rotation.y=Math.sin(u*.6)*.25;h.rotation.z=Math.sin(u*.9+1)*.14;h.rotation.y=Math.sin(u*.7)*.3;WG.forEach(q=>{q[0].rotation.y=q[1]*(-.35+.45*Math.sin(u*11-q[2]*.7));});gl[0].material.opacity=.45+.12*Math.sin(u*2.3);SP.forEach(q=>{const k=(u*.35+q[1])%1;q[0].position.set(Math.sin(q[2]+u*.5)*.36,.35-k*.95,Math.cos(q[2]+u*.5)*.3);q[0].scale.setScalar(.2+Math.sin(Math.PI*k));});}};}
+// 噗卡群（v2.7，一般夥伴）：兩隻噗卡繞著彼此飛；userData.herd(n) 只留下 n 隻
+function buildPuca(){return piece(g=>{pBase(.8,'#1c4a34');const A=[pucaFay(g,[-.42,1.45,.18],1.45,0),pucaFay(g,[.46,2.25,-.14],1.3,2.6)],pl=new THREE.PointLight('#5affa0',.5,4,1.6);pl.position.set(0,1.8,.4);g.add(pl);
+g.userData.herd=n=>A.forEach((q,i)=>{q.g.visible=i<n;});
+return t=>{A.forEach((q,i)=>{const a=t*.5+i*2.2,k=i?1:-1;q.g.position.set(k*.5+Math.sin(a)*.12,(i?2.35:1.4)+Math.sin(t*.8+i*2)*.12,Math.cos(a)*.16-k*.1);q.g.rotation.y=-k*.25+Math.sin(a)*.2;q.tick(t);});pl.intensity=.45+.1*Math.sin(t*2.1);};});}
+// 艾斯林・奎因（v2.7，傳奇夥伴）：金髮編成包頭、黑緞帶、湖水綠髮夾，紫眼睛；白色護理制服連身裙、湖水綠長手套、識別證、白色高跟鞋。右手食指抵在唇邊，左肩旁停著一隻噗卡
+// 左右以她自己為準（-x 是她的右邊）；對照設計圖的正面、側面、背面圖。userData.perch(v) 肩上的噗卡在不在、userData.miracle() 手套發綠光
+function buildAisling(){return piece(g=>{pBase(1,'#2a5a56');const b=new THREE.Group();g.add(b);DEF=b;const f=folk('#f8e0d4'),SKN=f.SKN;let _s=59;const rr=()=>{_s=(_s*9301+49297)%233280;return _s/233280;};
+const WH=M('#f6f5f8'),WS=M('#dcd8e4'),WL=M('#b9b2c6'),K=M('#1f1e24'),K2=M('#34323a'),SV=M('#c4c8d0'),GV=M('#33988c',{e:'#20d030'}),GD=M('#22736a',{e:'#20d030'}),TL=M('#2f9a90'),ST=M('#bd9583'),SL=M('#ae8473');GV.emissiveIntensity=GD.emissiveIntensity=0;
+const HR=f.pat(64,16,(x,w,h)=>{x.fillStyle='#dcc07c';x.fillRect(0,0,w,h);for(let i=0;i<26;i++){x.fillStyle=['#cdae68','#ecd698','#c2a05c','#e4ca88'][i%4];x.fillRect(Math.floor(rr()*w),0,1+Math.floor(rr()*2),h);}},2,1),H1=M('#dcc07c'),H2=M('#c4a35e'),H3=M('#ecd698');
+// 腿：膚色絲襪、白色高跟鞋
+[-1,1].forEach(s=>{const X=y=>s*interp([[.9,.15],[2.0,.165],[3.0,.18]],y);add(surf(18,30,(u,v)=>{const y=3.0-v*2.06,a=u*6.283,r=interp([[.9,.062],[1.1,.068],[1.5,.108],[1.75,.112],[2.0,.103],[2.2,.118],[2.6,.155],[3.0,.185]],y),z=interp([[.9,-.06],[1.5,-.035],[2.0,.015],[3.0,0]],y);return[X(y)+r*Math.sin(a),y,z+r*Math.cos(a)];}),ST);sph(.05,SL,null,[X(2.0),2.0,.085],[1.1,1.2,.5]);
+const fx=s*.155;f.tube([V(fx,.95,-.07),V(fx,.84,.04),V(fx,.74,.14),V(fx,.68,.2)],.06,ST);sph(.064,ST,null,[fx,.95,-.07]);sph(.088,WH,null,[fx,.83,-.06],[.86,1.05,1]);add(surf(16,16,(u,v)=>{const z=-.1+v*.5,y=interp([[-.1,.82],[.1,.73],[.24,.655],[.4,.63]],z),w=interp([[-.1,.07],[.1,.078],[.24,.092],[.33,.07],[.4,.03]],z),a=Math.PI*(.5+u)+Math.PI*.0;return[fx+w*Math.cos(a-Math.PI/2+Math.PI/2)*0+w*Math.sin((u-.5)*Math.PI*1.25+Math.PI),y+.075*Math.cos((u-.5)*Math.PI*1.25+Math.PI)*(1-v*.35)+.04,z];}),WH);sph(.09,WH,null,[fx,.665,.28],[1.02,.6,1.45]);cyl(V(fx,.79,-.11),V(fx,.585,-.14),.045,.02,WH);});
+// 連身裙：上身、腰帶、及膝窄裙（她的左前方開衩）
+const B=f.tb([[2.14,.375],[2.5,.425],[2.95,.455],[3.2,.44],[3.45,.375],[3.65,.315],[3.9,.35],[4.2,.415],[4.6,.455],[4.75,.41],[4.9,.25],[5.0,.13]],[[2.14,.3],[2.5,.325],[2.95,.345],[3.2,.335],[3.45,.29],[3.65,.245],[3.9,.275],[4.2,.34],[4.42,.355],[4.6,.31],[4.75,.26],[4.9,.18],[5.0,.12]]),BP=(p,y,d)=>V(...B(p,y,d||0));
+f.wrap(B,SKN,5.0,4.5,-Math.PI,Math.PI,0,60,10);
+const sl=.5,gp=y=>y<2.86?.02+.17*(2.86-y):.0;f.wrap(B,WH,3.7,2.14,y=>sl+gp(y),y=>sl+2*Math.PI-gp(y),.025,90,26);f.wrap(B,WS,3.6,2.17,y=>sl+gp(y)+.02,y=>sl+2*Math.PI-gp(y)-.02,-.012,60,12);
+[-1,1].forEach(s=>{f.tube([2.86,2.6,2.35,2.15].map(y=>BP(sl+s*gp(y),y,.03)),.011,WL,null,12);f.tube([3.6,3.2,2.7,2.16].map(y=>BP(Math.PI+s*.42,y,.028)),.008,WL,null,16);f.tube([BP(s*.5,3.58,.03),BP(s*.95,3.44,.03)],.008,WL,null,6);});f.tube([3.6,3.0,2.5,2.16].map(y=>BP(Math.PI,y,.028)),.008,WL,null,16);
+{const P=[];for(let i=0;i<=40;i++){const a=sl+gp(2.16)+(2*Math.PI-2*gp(2.16))*i/40;P.push(BP(a,2.2,.03));}f.tube(P,.007,WL,null,60);}
+const blo=(p,y)=>.028+.03*Math.exp(-Math.pow((y-3.95)/.1,2))+.007*Math.sin(p*9+y*5);f.wrap(B,WH,p=>4.93-.2*Math.pow(Math.max(0,Math.cos(p)),8),3.66,-Math.PI,Math.PI,blo,84,24);
+f.wrap(B,WS,3.79,3.64,-Math.PI,Math.PI,.05,60,3);f.wrap(B,WL,3.645,3.63,-Math.PI,Math.PI,.052,60,1);f.wrap(B,WL,3.8,3.787,-Math.PI,Math.PI,.052,60,1);
+f.tube([4.7,4.4,4.1,3.82].map(y=>BP(.06,y,blo(0,y)+.006)),.007,WL,null,16);[4.62,4.4,4.18,3.96].forEach(y=>sph(.017,WL,null,BP(0,y,blo(0,y)+.008).toArray(),[1,1,.5]));
+// 襯衫領：後面貼著脖子，前面兩片尖領
+add(surf(56,8,(u,v)=>{const a=.24+u*(2*Math.PI-.48),q=Math.min(a,2*Math.PI-a),k=Math.exp(-Math.pow((q-.24)/.5,2)),r=.145+(.11+.09*k)*v;return[r*1.16*Math.sin(a),5.13-.13*k-(.13+.17*k)*v-.03*Math.sin(v*3.14)*-1,r*(1+.5*k*v)*Math.cos(a)-.005+.05*k];}),WH);
+[-1,1].forEach(s=>f.tube([V(s*.05,5.0,.2),V(s*.065,4.84,.31),V(s*.1,4.7,.375)],.009,WL,null,10));
+cyl(V(0,4.8,0),V(0,5.36,-.02),.1,.095,SKN);
+// 胸前口袋（她的左邊）和藍綠漸層名牌
+const pk=BP(.5,4.36,.05),pn=V(.5,-.02,1);f.patch(.24,.26,f.tag(48,52,x=>{x.fillStyle='#f0eef4';x.fillRect(0,0,48,52);x.strokeStyle='#b9b2c6';x.lineWidth=3;x.beginPath();x.moveTo(2,2);x.lineTo(46,2);x.lineTo(46,38);x.lineTo(24,50);x.lineTo(2,38);x.closePath();x.stroke();x.beginPath();x.moveTo(2,9);x.lineTo(46,9);x.stroke();}),pk.toArray(),pn);
+{const q=new THREE.Group();q.position.copy(BP(.5,4.52,.075));q.rotation.y=.46;b.add(q);add(new THREE.BoxGeometry(.25,.085,.02),f.tag(64,20,x=>{const e=x.createLinearGradient(0,0,64,0);e.addColorStop(0,'#2f62b8');e.addColorStop(.45,'#3a98a8');e.addColorStop(1,'#9ccc4a');x.fillStyle=e;x.fillRect(0,0,64,20);x.fillStyle='#f4f8ff';x.fillRect(5,5,7,9);x.fillRect(15,5,7,9);x.fillRect(28,9,30,3);}),q);add(new THREE.BoxGeometry(.04,.07,.03),SV,q,[0,.045,.008]);}
+// 黑色掛繩和識別證
+[-1,1].forEach(s=>f.tube([V(s*.15,5.02,-.02),V(s*.17,4.9,.2),BP(s*.3,4.6,.06),BP(s*.12,4.3,.065),BP(0,4.12,.075)],.016,K,null,28));
+const ID=new THREE.Group();ID.position.copy(BP(0,4.13,.08));b.add(ID);add(new THREE.BoxGeometry(.035,.09,.025),SV,ID,[0,-.03,0]);add(new THREE.BoxGeometry(.27,.19,.018),SV,ID,[0,-.16,0]);f.patch(.25,.17,f.tag(64,44,x=>{x.fillStyle='#f7f5fa';x.fillRect(0,0,64,44);x.fillStyle='#6a4a8a';x.fillRect(0,0,64,8);x.fillRect(0,39,64,5);x.fillStyle='#d8cfe4';x.fillRect(5,12,18,23);x.fillStyle='#dcc07c';x.beginPath();x.arc(14,20,7,0,7);x.fill();x.fillStyle='#f8e0d4';x.beginPath();x.arc(14,22,4.5,0,7);x.fill();x.fillStyle='#fff';x.fillRect(7,29,14,6);x.fillStyle='#4a4456';x.fillRect(28,14,28,3);x.fillStyle='#a89cb8';x.fillRect(28,21,22,2);x.fillRect(28,26,26,2);x.fillRect(28,31,16,2);}),[0,-.16,.011],V(0,0,1),ID);
+// 手臂：白色短袖、湖水綠長手套（長過手肘，契約的紋路藏在底下）
+const arm=(s,cur)=>{const q=f.ik(b,V(s*.43,4.62,0),.78,.74);sph(.15,WH,q.u,[0,-.01,0],[1,1,1]);cyl(V(0,0,0),V(0,-.33,0),.15,.172,WH,q.u);cyl(V(0,-.33,0),V(0,-.34,0),.172,.1,WS,q.u);ring(V(0,-.32,0),UP,.17,.01,WL,q.u);cyl(V(0,-.2,0),V(0,-.6,0),.092,.084,SKN,q.u);
+cyl(V(0,-.47,0),V(0,-.78,0),.102,.09,GV,q.u);ring(V(0,-.475,0),UP,.1,.017,GD,q.u);sph(.092,GV,q.w);cyl(V(0,0,0),V(0,-.3,0),.09,.084,GV,q.w);cyl(V(0,-.3,0),V(0,-.74,0),.084,.056,GV,q.w);[-.08,-.2,-.6].forEach((y,i)=>ring(V(0,y,0),V(.12*(i-1),1,.1),interp([[-.74,.056],[-.3,.084],[0,.09]],y)+.001,.006,GD,q.w));
+const h=q.h;sph(.072,GV,h,[0,-.075,0],[.92,1.25,.58]);for(let i=0;i<4;i++){const x=(i-1.5)*.036,ix=s<0?i===0:i===3;if(cur&&!ix){cyl(V(x,-.14,0),V(x*.95,-.2,.055),.021,.02,GV,h);cyl(V(x*.95,-.2,.055),V(x*.8,-.14,.1),.02,.017,GV,h);}else{const l=cur?.2:.155-Math.abs(i-1.5)*.018;cyl(V(x,-.14,0),V(x*1.1,-.14-l*.55,.012),.021,.018,GV,h);cyl(V(x*1.1,-.14-l*.55,.012),V(x*1.1,-.14-l,.035),.018,.013,GV,h);}}
+cyl(V(-s*.055,-.05,.02),V(-s*.085,-.13,.06),.024,.02,GV,h);cyl(V(-s*.085,-.13,.06),V(-s*.07,-.19,.085),.02,.014,GV,h);return q;},aR=arm(-1,1),aL=arm(1,0);
+// 頭：紫色眼睛、帶笑；菱形水晶耳環、圓環、小耳釘
+const hg=new THREE.Group();hg.position.set(0,5.6,0);hg.scale.set(.92,1.04,.96);b.add(hg);f.head(hg,{iris:['#4e2a78','#9a66c8','#e2bdf4'],lip:['#e08a94','#b0525e'],mouth:9,brow:'#b08e50',lid:6,open:1.02,blush:'rgba(250,130,140,.42)',draw(x){x.fillStyle='#c8606c';x.beginPath();x.moveTo(228,276);x.quadraticCurveTo(256,284,284,276);x.quadraticCurveTo(256,308,228,276);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(234,278);x.quadraticCurveTo(256,284,278,278);x.lineTo(272,284);x.quadraticCurveTo(256,288,240,284);x.fill();}});
+const CR=M('#a8a2b8',{e:'#2c2838'}),ER=[-1,1].map(s=>{ring(V(s*.385,-.1,-.01),V(1,0,.3),.045,.009,SV,hg);sph(.016,SV,hg,[s*.385,-.02,-.02]);const e=new THREE.Group();e.position.set(s*.385,-.15,.01);hg.add(e);cyl(V(0,0,0),V(0,-.06,0),.006,.006,SV,e);sph(.016,SV,e,[0,-.065,0]);add(new THREE.OctahedronGeometry(.055),CR,e,[0,-.15,0],[.72,1.5,.72]);return e;});
+// 頭髮：往後盤起；長瀏海從她的左邊分線斜蓋過額頭
+f.hair(hg,HR,{tilt:.12,wave:.006,back:[[-.36,.3],[-.14,.385],[.06,.435],[.2,.44],[.32,.33]],end:a=>-.26-.05*Math.cos(a),bang:a=>.14+.05*Math.abs(Math.sin(a*8+.4))+.42*Math.exp(-Math.pow((a-.3)/.13,2))-.36*Math.max(0,(Math.abs(a)-.72)/.4),nb:130});
+[[.16,.44,-.02,-.06,.085,H1],[.13,.45,-.16,.0,.08,H3],[.12,.44,-.28,-.1,.085,H2],[.18,.44,.33,-.04,.075,H1]].forEach(q=>f.lock(hg,[V(q[0],q[1],.1),V(q[0]*.7+q[2]*.3,.34,.36),V(q[2]*.8,.15,.46-Math.abs(q[2])*.35),V(q[2]*1.06,q[3],.46-Math.abs(q[2])*.5)],q[4],q[5],.45));
+// 兩側垂下來的髮束：捲捲地垂到鎖骨
+[-1,1].forEach(s=>{f.lock(hg,[V(s*.22,.34,.26),V(s*.38,.14,.28),V(s*.41,-.1,.27),V(s*.385,-.34,.29),V(s*.44,-.56,.3)],.07,H1,.6);f.lock(hg,[V(s*.26,.3,.2),V(s*.41,.06,.2),V(s*.42,-.18,.2),V(s*.46,-.4,.22)],.06,s>0?H2:H3,.6);});
+// 編髮：一節一節交錯的小髮結，沿著曲線
+const braid=(P,n,r,par)=>{const c=new THREE.CatmullRomCurve3(P);for(let i=0;i<n;i++){const u=(i+.5)/n,p=c.getPoint(u),d=c.getTangent(u),k=i%2?1:-1,w=typeof r==='function'?r(u):r,o=V(p.x,p.y*.4,p.z).cross(d).normalize().multiplyScalar(k*w*.42);const m=sph(w,[H1,H3,H2][i%3],par,p.add(o).toArray(),[.78,1.25,.78]);m.quaternion.setFromUnitVectors(UP,d.clone().addScaledVector(o,-5).normalize());}};
+[-1,1].forEach(s=>braid([V(s*.3,.3,.24),V(s*.43,.14,.06),V(s*.42,.08,-.16),V(s*.28,.08,-.38)],15,.062,hg));
+const SB=new THREE.Group();SB.position.set(-.4,-.02,.16);hg.add(SB);braid([V(0,0,0),V(-.04,-.2,.03),V(-.03,-.45,.05),V(-.05,-.72,.05)],17,u=>.042-.016*u,SB);ring(V(-.048,-.71,.05),UP,.022,.01,K,SB);f.lock(SB,[V(-.048,-.72,.05),V(-.05,-.78,.05),V(-.045,-.85,.06)],.03,H2,.8);
+// 後腦的包頭：外圈編髮、中間一圈圈盤起來；下面綁黑色緞帶
+const BN=V(0,.13,-.49);sph(.235,HR,hg,BN.toArray(),[1.05,1,.72]);{const P=[];for(let i=0;i<=20;i++){const a=i/20*6.283;P.push(V(Math.sin(a)*.235,BN.y+Math.cos(a)*.225,BN.z-.03));}braid(P,26,.07,hg);for(let j=0;j<2;j++){const Q=[];for(let i=0;i<=14;i++){const a=j*3.14+i/14*5,r=.17*(1-i/17);Q.push(V(Math.sin(a)*r,BN.y+Math.cos(a)*r,BN.z-.13-.05*i/14));}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Q),30,.034,6,false),j?H2:H3,hg);}}
+const RB=new THREE.Group();RB.position.set(0,-.17,-.55);hg.add(RB);[-1,1].forEach(s=>{[[1,K,-.03],[.5,K2,-.055]].forEach(q=>{const h=new THREE.Shape();h.moveTo(0,0);h.bezierCurveTo(s*.1,.06,s*.18,.17,s*.3,.15);h.bezierCurveTo(s*.36,.12,s*.35,-.1,s*.3,-.11);h.bezierCurveTo(s*.2,-.12,s*.1,-.05,0,0);const m=add(new THREE.ExtrudeGeometry(h,{depth:.035,bevelEnabled:true,bevelSize:.012,bevelThickness:.012,bevelSegments:1,curveSegments:8}),q[1],RB,[s*(1-q[0])*.17,0,q[2]-.02],[q[0],q[0],q[0]<1?.6:1]);m.rotation.y=s*.22;});});[-1,1].forEach(s=>{add(surf(6,10,(u,v)=>[s*(.02+.13*v)+(u-.5)*(.05+.09*v),-.02-.42*v+(v>.95?Math.abs(u-.5)*.1:0),-.02-.03*Math.sin(v*5)]),K2,RB);});sph(.048,K,RB,[0,0,-.03],[1,1.1,.7]);
+// 湖水綠髮夾（她的左邊）
+{const c=new THREE.Group();c.position.set(.335,.25,.265);c.rotation.set(-.35,.86,-.42);hg.add(c);add(new THREE.BoxGeometry(.085,.25,.03),TL,c);add(new THREE.BoxGeometry(.09,.03,.036),K,c,[0,.05,0]);add(new THREE.BoxGeometry(.09,.012,.036),M('#9adcd2'),c,[0,-.06,0]);}
+aR.set(V(-.2,5.0,.6),V(-.6,-1.2,.1));aL.set(V(.74,3.2,.16),V(.5,0,-1));
+// 肩膀旁邊的噗卡；手套的綠光
+const pf=pucaFay(b,[.98,4.98,.05],.74,1.2);pf.g.rotation.y=-.5;const hl=[aR,aL].map(q=>f.glow(b,q.h.position.toArray(),1.1,'#3affa0',0)),ml=new THREE.PointLight('#4affa8',0,5,1.5);ml.position.set(0,4.2,1);b.add(ml);let t0=-1e9;
+g.userData.perch=v=>{pf.g.visible=v;};g.userData.miracle=()=>{t0=performance.now();};
+f.pack(g,[hg,ID,pf.g,SB,RB,...ER,...[aR,aL].flatMap(q=>[q.u,q.w,q.h])]);
+return t=>{b.rotation.z=Math.sin(t*.7)*.012;hg.rotation.y=-.04+Math.sin(t*.42)*.12;hg.rotation.z=.05+Math.sin(t*.55)*.025;hg.rotation.x=Math.sin(t*.8)*.012;aR.set(V(-.2,5.0+Math.sin(t*1.1)*.012,.6),V(-.6,-1.2,.1));aL.set(V(.74,3.2+Math.sin(t*.9)*.015,.16+Math.sin(t*.8)*.02),V(.5,0,-1));
+ER.forEach((e,i)=>{e.rotation.z=Math.sin(t*1.6+i)*.1;});ID.rotation.z=Math.sin(t*1.2)*.04;SB.rotation.z=Math.sin(t*1.1)*.03;RB.rotation.z=Math.sin(t*.9)*.04;if(pf.g.visible)pf.tick(t);
+const u=(performance.now()-t0)/1000,k=u<3.2?f.ss(u,0,.5)*(1-f.ss(u,2,3.2))*(.88+.12*Math.sin(u*16)):0;GV.emissiveIntensity=GD.emissiveIntensity=k*.7;hl.forEach((m,i)=>{m.visible=k>0;m.material.opacity=k*.9;m.position.copy([aR,aL][i].h.position);m.scale.setScalar(1+.5*k);});ml.intensity=k*.3;};});}
+const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow,xiaoling:buildXiaoling,imp:buildImp,palewhale:buildPalewhale,noctis:buildNoctis,vittorio:buildVittorio,chihaya:buildChihaya,goth:buildGoth,moto:buildMoto,police:buildPolice,houndmaster:buildHoundmaster,ironfist:buildIronfist,kingpin:buildKingpin,bigfoot:buildBigfoot,mothfairy:buildMothfairy,hippie:buildHippie,arsonist:buildArsonist,sorcerer:buildSorcerer,gabriel:buildGabriel,puca:buildPuca,aisling:buildAisling};
 // ===== 棋子擺位 =====
 const FS=.55,FG=ROOM.figs||{t:[1.5,.8,.8],m:[2.4,-1.2,.9]};
 const tFig=buildT(),mFig=buildM();
@@ -3543,7 +3623,9 @@ hamster:{name:'敘利亞倉鼠',hp:3,luck:1,sk:{幸運:85,鑽縫:70,聆聽:60,�
 goth:{name:'哥德風女子',hp:8,human:1,well:1,icon:'ghost',sk:{偵查:45,聆聽:55,神秘學:60,藝術鑑賞:50,心理學:50,閃避:40,格鬥:30},atk:'甩動鏈條皮帶',dmg:'1d3'},
 moto:{name:'機車外套女子',hp:10,human:1,well:1,icon:'motorbike',sk:{偵查:45,駕駛:70,鎖匠:55,說服:40,閃避:50,格鬥:50},atk:'甩動銀鏈條',dmg:'1d4'},
 police:{name:'武裝女警',hp:12,human:1,well:1,icon:'shield',sk:{偵查:55,聆聽:45,說服:45,急救:45,閃避:45,格鬥:50,射擊:55,駕駛:45},guns:[{n:'用「衝鋒槍」點放',dmg:'1d8',sk:'射擊'}],atk:'用槍托攻擊',dmg:'1d4'},
-hippie:{name:'嬉皮男子',hp:9,human:1,well:1,icon:'peace',sk:{說服:60,心理學:55,駕駛:50,聆聽:45,藝術鑑賞:45,射擊:40,閃避:40,格鬥:35},guns:[{n:'用兩把「M36」連射',dmg:'1d4',sk:'射擊',shots:2}],atk:'用槍柄敲',dmg:'1d3'}};
+hippie:{name:'嬉皮男子',hp:9,human:1,well:1,icon:'peace',sk:{說服:60,心理學:55,駕駛:50,聆聽:45,藝術鑑賞:45,射擊:40,閃避:40,格鬥:35},guns:[{n:'用兩把「M36」連射',dmg:'1d4',sk:'射擊',shots:2}],atk:'用槍柄敲',dmg:'1d3'},
+// v2.7 噗卡群：只能由艾斯林的「召喚奇蹟」登場（only），HP 同時代表剩幾隻（HP ÷ 2 無條件進位），也就是因果律吞噬還能用幾次
+puca:{name:'噗卡群',hp:4,only:'aisling',icon:'butterfly',sk:{鎖匠:75,聆聽:60,閃避:70,格鬥:30},atk:'抓',dmg:'1d2'}};
 // v1.5 傳奇夥伴：完整數值、有 SAN、一個專屬能力，可以依劇情退場；一局最多 2 位，退場後不會回來（rules.md「傳奇夥伴」）
 // bored：嫌無聊（v2.4，每個房間開始時檢查，主角沒有變糟就離開）；bail：開場落跑（有怪物的房間，d100 擲出這個數字以下就離開）；flee：途中撤退（看到理智損失很大的怪物、HP 掉到一半以下）
 const LEG={xiaoling:{name:'李曉玲',short:'曉玲',hp:8,san:40,icon:'bolt',
@@ -3621,7 +3703,26 @@ leave:{bored:['千早闔上筆記本：「太平靜了，寫不成故事。」�
 mad:'千早望著沒有人的地方點了點頭，像是在回答誰。門自己打開了，她頭也不回地走了進去。',
 down:'千早靠著牆慢慢坐下，鑰匙從指間滑落。一扇門在她身後無聲地打開，把她接了進去。'},
 bye:{bored:'千早小姐還是走了呢……好像有點捨不得的樣子。',mad:'千早小姐！……門已經關上了。',down:'千早小姐……請好好休息。'},
-why:{bored:'覺得無聊離開',mad:'走進門裡沒有回來',down:'倒下退場'}}};
+why:{bored:'覺得無聊離開',mad:'走進門裡沒有回來',down:'倒下退場'}},aisling:{name:'艾斯林・奎因',short:'艾斯林',hp:9,san:60,icon:'butterfly',px:'miracle',
+sk:{偵查:55,聆聽:40,圖書館使用:35,神秘學:40,鎖匠:60,藝術鑑賞:15,說服:40,急救:75,閃避:30,心理學:45,格鬥:30,射擊:15,駕駛:30},
+guns:[{n:'用「骨鋸」攻擊',dmg:'1d4',sk:'格鬥',v:45}],fist:{n:'近身攻擊',dmg:'1d3',sk:'格鬥'},bail:0,flee:0,
+ab:{id:'miracle',name:'召喚奇蹟',icon:'butterfly',summon:'puca',note:'不需擲骰・噗卡群加入隊伍・整場限一次',done:'這場冒險已經用過了'},
+// 戰鬥選項「因果律吞噬」：要有噗卡群在場，成功、失敗都扣牠們 2 HP
+eat:{id:'devour',name:'因果律吞噬',v:80,hp:'1d5',san:'1d5',night:1},
+look:['好了好了，乖乖站著，讓我看看傷口。','手套不能脫喔。……想看的話，先掛號。','你今天又沒睡飽吧？我看得出來喔。','噗卡說你身上有好玩的味道。別擔心，大概是稱讚。','以前的事？……我只記得你說給我聽的那些。','會痛就說一聲。忍耐又不會變成獎品。','特蕾西婭小姐，妳也要坐下來休息喔。'],
+lookLow:['……沒事，我可是上夜班的人。','護理師不會先倒下的。……大概吧。','噗卡，別吵。我還站得住。'],
+hello:['晚安。今天是哪一位不乖，又受傷了？','我剛下夜班。走吧，路上說給我聽。','又見面了。先讓我看看，有沒有少一塊？'],
+join:['奎因小姐，有您在就安心多了。','奎因小姐，主人要是逞強，請儘管罵。'],
+okL:['看吧，一點都不痛。','好，下一位。','這點小事，比找血管簡單多了。'],ngL:['唉呀，今天手氣不太好。','別那樣看我，我也是會累的。'],
+ok:['不愧是奎因小姐。','好俐落的手法。'],ng:['沒關係，奎因小姐，換我們來。','奎因小姐，您是不是太累了？'],
+abT:['艾斯林拉緊手套，底下透出綠色的光。紋路一條一條亮了起來，空氣裡多了翅膀拍動的聲音。','「出來吧，別躲了。」艾斯林攤開雙手，綠光從手套的縫隙裡滿了出來，像一群醒過來的螢火蟲。'],
+abLine:['乖，來見見客人。','放心，代價早就付過了。','別盯著牠們看太久，會被捉弄喔。'],
+eatT:['艾斯林抬起手，手套發出綠光。噗卡張開小小的嘴，朝著空無一物的地方咬了下去。','「把剛才那些，都吃掉吧。」噗卡笑了起來，綠光掠過所有人的傷口。'],
+eatL:['好了，剛才那一下，沒有發生過。','乖，已經不痛了吧？','可能性而已，吃掉就沒有了。'],eatNg:['……牠今天好像不想聽話。','唉呀，吃錯了。'],
+leave:{mad:'艾斯林慢慢脫下手套，盯著掌心的紋路：「……那個名字，到底是誰的？」她笑著走進黑暗裡，怎麼叫都沒有回頭。',
+down:'艾斯林扶著牆坐了下來，還不忘對我們笑一笑：「……換我當病人了呢。」我們把她安置在安全的地方，等待救援。'},
+bye:{mad:'奎因小姐！……不行，她聽不見了。',down:'奎因小姐，請好好休息。接下來換我們照顧您。'},
+why:{mad:'發瘋離開',down:'倒下等待救援'}}};
 const MON={shadow:{name:'影子人',hp:9,atk:45,dmg:'1d4',san:['0','1d4']},doll:{name:'會動的人偶',hp:6,atk:40,dmg:'1d3',san:['0','1d3']},
 drowned:{name:'溺死者',hp:12,atk:50,dmg:'1d6',san:['1','1d6']},tentacle:{name:'深淵觸手',hp:15,atk:55,dmg:'1d6',armor:1,attacks:2,san:['1','1d8']},
 cultist:{name:'黃袍邪教徒',hp:10,atk:50,dmg:'1d6',san:['0','1d3']},deer:{name:'菌化的鹿',hp:11,atk:45,dmg:'1d6',san:['1','1d4']},ghost:{name:'幽靈',hp:8,atk:40,dmg:'1d4',armor:2,san:['1','1d6']},
@@ -3669,7 +3770,7 @@ weeping_viscera:{name:'流出黑色膿血的內臟',uses:2,check:'偵查',desc:'
 ok:{t:'手指在膿血裡摸到一顆珍珠。握住它的時候，周圍的每一個細節都湧了過來。',fx:{name:'穢神內臟的珍珠',tone:'buff',nights:6,mod:{偵查:10,聆聽:10},t:'握著珍珠，眼睛和耳朵都變得異常敏銳。'}},
 fail:{t:'那團器官在手裡收縮了一下，像是還在呼吸。黑色的血順著手腕往上爬。',san:['1d3','1d8']}}};
 // 16×16 像素 icon：'.' 透明，其他字元對照 RPAL。道具和它給的狀態共用同一個
-const RPAL={k:'#241c1a',b:'#8a5a30',g:'#c98d4a',c:'#efe3c2',d:'#3a2c28',r:'#8c2f38',R:'#b84a50',y:'#e2bf3a',Y:'#f5dc74',w:'#f4f1e8',s:'#b9c3c9',S:'#7f8b94',n:'#5c4a78',p:'#8f78b0',P:'#c3b0dc',x:'#08060a',m:'#5a1a26',t:'#9a938a',e:'#4e9497',E:'#8ed0d0',K:'#3a3b3f'};
+const RPAL={k:'#241c1a',b:'#8a5a30',g:'#c98d4a',c:'#efe3c2',d:'#3a2c28',r:'#8c2f38',R:'#b84a50',y:'#e2bf3a',Y:'#f5dc74',w:'#f4f1e8',s:'#b9c3c9',S:'#7f8b94',n:'#5c4a78',p:'#8f78b0',P:'#c3b0dc',x:'#08060a',m:'#5a1a26',t:'#9a938a',e:'#4e9497',E:'#8ed0d0',K:'#3a3b3f',j:'#1f5a38',f:'#2f9e5c',F:'#6fe89a',h:'#d4ffe0'};
 const RICO={stopped_watch:['......kkkk......','......kggk......','.......gg.......','....kkkkkkkk....','...kggggggbbk...','..kggccddccbbk..','.kggccccccccbbk.','.kgccccccccccbk.','.kgdccckkkcccbk.','.kgdccckcckkdbk.','.kgccccccccccbk.','.kbbccccccccbbk.','..kbbccddccbbk..','...kbbbbbbbbk...','....kkkkkkkk....','................'],
 king_yellow_book:['................','................','..kkkkk..kkkkk..','.kcccccckcccccck','.kcddddckcyyyyck','.kcccccckcyYYyck','.kcdddcckcyYYyck','.kcccccckcyyyyck','.kcddddckcyyyyck','.kcccccckccyyyck','.kcdddcckcccyyck','.kcccccckcccycck','.krrrrrrkrrrrrrk','..kkkkkkkkkkkkk.','................','................'],
 blacked_tape:['................','................','.kkkkkkkkkkkkkk.','.kttttttttttttk.','.ktwwwwwwwwwwtk.','.ktwxxxxxxxxwtk.','.ktwxxxxxxxxwtk.','.ktwwwwwwwwwwtk.','.ktkkkkkkkkkktk.','.ktkwwkkkkwwktk.','.ktkwwkkkkwwktk.','.ktkkkkkkkkkktk.','.kttttttttttttk.','.kttSSSSSSSSttk.','.kkkkkkkkkkkkkk.','................'],
@@ -3682,6 +3783,9 @@ const LICO={chihaya:['................','...KKKK.........','..KeEEeK........','.
 // 以能力 id 查表；千早的能力和她給的狀態是同一把鑰匙。新增主動能力時要在這裡補一個
 const ACICO={doorkey:LICO.chihaya,
 raven:['................','..........KKKK..','........KKnnnpK.','.......KnnnppPK.','......KnnnpPpnK.','.....KnnnpPpnnK.','....KnnnpPpnnK..','....KnnpPpnnnK..','...KnnpPpnnnK...','...KnpPpnnKK....','...KpPpnnnK.....','...KPpnKKK......','..KPKKK.........','.KPK............','.KK.............','................'],
+// v2.7 艾斯林的專屬 icon（綠色小妖精）：召喚奇蹟的按鈕和她的角色卡共用；devour 是因果律吞噬
+miracle:['................','.ff..........ff.','fFFf..j..j..fFFf','fFhFf.jjjj.fFhFf','fFhhFfjwwjfFhhFf','.fFhhFjjjjFhhFf.','.fFFhhFjjFhhFFf.','..ffFFFjjFFFff..','...fffjjjjfff...','..fFFfjjjjfFFf..','.fFhFf.jj.fFhFf.','.fFhf..jj..fhFf.','..ff..j..j..ff..','......j..j......','.....j....j.....','................'],
+devour:['................','.....jjjjj......','...jjFFFFFjj....','..jFFFFFFFFFj...','..jFFwkFFFFwj...','.jFFFwkFFwkj....','.jFFFFFFwkj...h.','.jFFFFFwkj...hwh','.jfFFFFFwkj...h.','.jfFFFFFFwkj....','..jfFFFFFFFwj...','..jffFFFFFFFj...','...jjffFFFjj....','.....jjjjj......','................','................'],
 venatio:['................','.......R........','.......RR.......','......RRR.......','......RgRR......','.....RRgRR.R....','...R.RgggRRR....','..RR.RgygRRR....','..RRRRgyggRRR...','..RRggyyygRRR...','..RRgyyYyyggRR..','..RRgyYYYyygRR..','..RRgyYwYYygRR..','...RRgyYwYygR...','....RRggggRR....','......RRRR......']};
 const icoC={};
 function pxIco(id){const A=RICO[id]||LICO[id]||ACICO[id];if(!A)return'';if(!icoC[id]){let r='';A.forEach((l,y)=>{for(let x=0;x<16;){const c=l[x];let n=1;while(x+n<16&&l[x+n]===c)n++;if(c!=='.')r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${RPAL[c]}"/>`;x+=n;}});
@@ -3736,7 +3840,7 @@ const TALK={};['early','mid','late','low','done'].forEach(k=>TALK[k]=[].concat((
 const EV=ROOM.events||{};
 const SAY={tok:['主人，請看這個。','找到了。','果然藏著東西。'],tf:['……抱歉，我什麼也沒看出來。','再給我一點時間就好。'],mok:['不愧是主人。','主人的眼光真好。'],mf:['沒關係，換我試試看吧？','主人別急，我們慢慢來。'],bad:['主人，請待在我身後。','……主人，您還好嗎？'],
 aok:['{n}，好孩子！','做得好，{n}！','{n}真聰明呢。'],af:['{n}也不知道呢……','沒關係的，{n}。'],hit:['主人！','……還撐得住。','不准碰主人！'],win:['……結束了。主人沒受傷吧？','呼……我們贏了。'],hok:['謝謝您，{n}。','{n}，幫了大忙。','做得很好，{n}。'],hf:['別勉強，{n}，傷口會裂開的。','沒關係，{n}，換我們來。'],wf:['沒關係，{n}，換我們來。','{n}，別放在心上。'],hj:['{n}，接下來請多多指教。','{n}，路上請不要離我們太遠。']};
-const LEAVE={dog:'{n}受了重傷，嗚咽著逃走了……',crow:'{n}受了重傷，拍著翅膀飛走了……',rat:'{n}受了重傷，吱吱叫著鑽進牆縫裡不見了……',owl:'{n}受了重傷，無聲地拍著白色的翅膀飛走了……',woman:'{n}撐不下去了，我們只好讓她躲在安全的角落等待救援……',man:'{n}傷得太重，倒下後站不起來，只能先讓他留在這裡……',hamster:'{n}受了重傷，抱著瓜子鑽進角落的縫隙裡不見了……',goth:'{n}按著傷口靠在牆邊，苦笑著擺擺手：「……你們先走吧。」我們只好讓她留在安全的地方……',moto:'{n}咬著牙拉緊外套：「嘖，這件很貴的……我去外面等你們。」她一拐一拐地離開了……',police:'{n}靠著牆壓住傷口，用無線電呼叫支援：「……這裡交給你們了。」她傷得太重，沒辦法再跟上來……',hippie:'{n}按著傷口慢慢坐下，還是笑了笑：「……沒事，兄弟，我在這裡抽根菸等你們。」他傷得太重，沒辦法再跟上來……'};
+const LEAVE={dog:'{n}受了重傷，嗚咽著逃走了……',crow:'{n}受了重傷，拍著翅膀飛走了……',rat:'{n}受了重傷，吱吱叫著鑽進牆縫裡不見了……',owl:'{n}受了重傷，無聲地拍著白色的翅膀飛走了……',woman:'{n}撐不下去了，我們只好讓她躲在安全的角落等待救援……',man:'{n}傷得太重，倒下後站不起來，只能先讓他留在這裡……',hamster:'{n}受了重傷，抱著瓜子鑽進角落的縫隙裡不見了……',goth:'{n}按著傷口靠在牆邊，苦笑著擺擺手：「……你們先走吧。」我們只好讓她留在安全的地方……',moto:'{n}咬著牙拉緊外套：「嘖，這件很貴的……我去外面等你們。」她一拐一拐地離開了……',police:'{n}靠著牆壓住傷口，用無線電呼叫支援：「……這裡交給你們了。」她傷得太重，沒辦法再跟上來……',puca:'{n}的最後一點綠光閃了一下，消失在空氣裡。只剩下很輕的笑聲……',hippie:'{n}按著傷口慢慢坐下，還是笑了笑：「……沒事，兄弟，我在這裡抽根菸等你們。」他傷得太重，沒辦法再跟上來……'};
 const fm=(s,n)=>s.replace(/\{n\}/g,n);
 let G,AST={},sel=null,busy=false,FT=null,pendM=null,AM={},aIdx=0;
 const AS=a=>AST[a.key]||(AST[a.key]={done:false,fail:{},pushed:{}});
@@ -3780,7 +3884,9 @@ else{d.innerHTML=`<div class="dn" style="color:${lv.c}">${pad(r)}</div><div clas
 const mistB=sk=>sk==='閃避'&&FT&&FT.m.mist?FT.m.mist:0;
 const skillOf=(pc,a)=>Math.max(0,(pc.ally&&!LG(pc)?(pc.sk[a.sk]||0):(pc.sk[a.sk]!=null?pc.sk[a.sk]:(a.base||25))+ofB(pc,a.sk))+fxB(pc,a.sk)-mistB(a.sk));
 // ===== 夜色（回合）與時限 =====
-function tickNight(){if(fxFreeze())return;G.night++;fxTick();const e=EV[G.night];if(e&&!G.cleared){log(e.t,'event');flickT=1.6;if(e.san)SANP().forEach(p=>sanCheck(p,e.san));if(e.hp)HUM().forEach(p=>{p.hp=Math.max(0,p.hp-dice(e.hp));});if(e.status)giveFx(e.status,e,HUM()[0]);if(e.leave)legGo(e.leave);if(e.monster&&!FT)pendM=e.monster;}
+// EVD：這個房間已經發生過怪事的夜色。因果律吞噬會讓夜色倒退，同一格的怪事不會再來一次
+let EVD=new Set();
+function tickNight(){if(fxFreeze())return;G.night++;fxTick();const e=EVD.has(G.night)?null:EV[G.night];EVD.add(G.night);if(e&&!G.cleared){log(e.t,'event');flickT=1.6;if(e.san)SANP().forEach(p=>sanCheck(p,e.san));if(e.hp)HUM().forEach(p=>{p.hp=Math.max(0,p.hp-dice(e.hp));});if(e.status)giveFx(e.status,e,HUM()[0]);if(e.leave)legGo(e.leave);if(e.monster&&!FT)pendM=e.monster;}
 const lim=RUN.limit;if(lim&&!G.cleared&&!G.timeup){const left=lim-G.night;if(left===5)log(`（${CK}只剩 5 格了……）`,'event');if(left<=0){G.over=true;G.timeup=true;log(RUN.timeT||`${CK}走到了盡頭。來不及了……`,'event');}}}
 function checkOver(){if(!G.over&&HUM().some(p=>p.hp<=0||p.san<=0)){G.over=true;log('有人撐不下去了。這次的調查，到此為止。','event');}}
 function clearRoom(){G.cleared=true;door.visible=RV.show!==false&&!XT;if(XT){makeWay();XT.open();if(view!=='room')setView('room');}if(EX.say)say(EX.say);log(EX.log||'房間完成。','get');}
@@ -3802,12 +3908,14 @@ if(o.hp){const v=typeof o.hp==='string'?-dice(o.hp):o.hp;tgtOf(o,pc,a,'hp').forE
 if(o.san){if(typeof o.san==='number'){tgtOf(o,pc,a,'san').forEach(p=>{const t=p.ally&&!LG(p)?HUM()[0]:p;t.san=Math.max(0,t.san+o.san);log(`${t.name} 理智 ${o.san>0?'+':''}${o.san}`,'san');if(LG(t)&&t.san<=0)legLeave(t,'mad');});}else sanCheck(pc,o.san);}
 if(o.sanAll)SANP().forEach(p=>sanCheck(p,o.sanAll));if(o.status)giveFx(o.status,o,pc);if(o.leave)legGo(o.leave);}
 // ===== 夥伴 =====
-function addAlly(spec){const k=typeof spec==='string'?{kind:spec}:spec;if(LEG[k.kind])return addLegend(k);const kind=ALLY[k.kind]?k.kind:'dog',d=ALLY[kind];let n=1;while(G.pc.some(p=>p.id==='a'+n))n++;
+// own：由能力召喚（v2.7 噗卡群）；GM 用 ally 寫 only 的夥伴不會出現
+function addAlly(spec,own){const k=typeof spec==='string'?{kind:spec}:spec;if(LEG[k.kind])return addLegend(k);if((ALLY[k.kind]||{}).only&&!own){log(`（${ALLY[k.kind].name}只會由${LEG[ALLY[k.kind].only].short}召喚）`,'roll');return;}const kind=ALLY[k.kind]?k.kind:'dog',d=ALLY[kind];let n=1;while(G.pc.some(p=>p.id==='a'+n))n++;
 const hM=k.hp||d.hp,p={id:'a'+n,ally:true,kind,name:k.name||d.name,hp:k.cur!=null?k.cur:k.hp?hM:(d.cur||hM),hpM:hM,sk:Object.assign({},d.sk,k.sk||{}),atk:k.atk||d.atk,dmg:k.dmg||d.dmg};
 G.pc.push(p);log(`${p.name}成為了我們的夥伴！（${Object.keys(p.sk).map(s=>s+' '+p.sk[s]).join('、')}）`,'get');showAlly(p,k.at);say(k.say||fm(pickR(d.well?SAY.hj:['{n}要跟我們一起走嗎？……好，那就拜託你了。','主人，{n}好像很喜歡您呢。']),p.name));}
 // 沒寫 at 就用 allyAt 裡第一個沒人站的格子
 function showAlly(p,at){const i=G.pc.filter(x=>x.ally).indexOf(p),L=pieces();AM[p.id]=spawn(p.kind,freeAt(at||SLOT.find(s=>!hit(s[0],s[1],L)&&!(G.cleared&&inExit(s[0],s[1])))||SLOT[i%SLOT.length]),Math.PI/4+.3,FS);}
-function allyLeave(p){if(LG(p))return legLeave(p,'down');log(fm(LEAVE[p.kind]||LEAVE.dog,p.name),'event');if(AM[p.id])AM[p.id].ts=0;delete AM[p.id];const i=G.pc.indexOf(p);if(i>=0)G.pc.splice(i,1);if(G.who>=G.pc.length)G.who=0;if(view==='a')setView('room');}
+function allyLeave(p){if(LG(p))return legLeave(p,'down');log(fm(LEAVE[p.kind]||LEAVE.dog,p.name),'event');allyOff(p);}
+function allyOff(p){if(AM[p.id])AM[p.id].ts=0;delete AM[p.id];const i=G.pc.indexOf(p);if(i>=0)G.pc.splice(i,1);if(G.who>=G.pc.length)G.who=0;if(view==='a')setView('room');}
 // ===== 傳奇夥伴（v1.5） =====
 // 加入：一局最多 2 位；已經在隊上、或這局退場過的不會再加入。數值一律用 LEG 的
 function addLegend(k,quiet){const d=LEG[k.kind];G.legends=G.legends||[];if(G.pc.some(p=>p.kind===k.kind))return;
@@ -3815,11 +3923,12 @@ if(G.legends.includes(k.kind)){log(`（${d.name}這局已經退場了，不會�
 if(G.legends.length>=2){log('（這局的傳奇夥伴已經有 2 位了，不能再加入）','roll');return;}
 let n=1;while(G.pc.some(p=>p.id==='a'+n))n++;const p={id:'a'+n,ally:true,legend:true,kind:k.kind,name:d.name,hp:d.hp,hpM:d.hp,san:d.san,sk:Object.assign({},d.sk),used:[]};
 G.pc.push(p);G.legends.push(k.kind);log(`${d.name}加入了調查！（傳奇夥伴｜HP ${d.hp}・SAN ${d.san}・${Object.keys(d.sk).filter(s=>d.sk[s]>=60).map(s=>s+' '+d.sk[s]).join('、')}）`,'get','',p.kind);if(d.doorT)log(d.doorT,'narr');
-showAlly(p,k.at||(RLEG[k.kind]||{}).at);if(d.doorT)doorAt(p,1);if(d.ab&&(d.ab.passive||d.ab.combat||d.ab.table))log(`${d.short}的專屬能力「${d.ab.name}」：${d.ab.note}`,'get','',p.kind);if(!quiet){say(k.say||pickR(d.join));sayL(p,pickR(d.hello),true);}}
+showAlly(p,k.at||(RLEG[k.kind]||{}).at);if(d.doorT)doorAt(p,1);if(d.ab&&(d.ab.passive||d.ab.combat||d.ab.table||d.ab.summon))log(`${d.short}的專屬能力「${d.ab.name}」：${d.ab.note}`,'get','',p.kind);if(!quiet){say(k.say||pickR(d.join));sayL(p,pickR(d.hello),true);}}
 // 退場：why 是 bail 開場落跑、hurt 受傷撤退、scary 被怪物嚇跑、mad 發瘋、down 倒下、chase 追擊（v1.7，GM 用 leave 安排）
 function legLeave(p,why){const d=LG(p),i=G.pc.indexOf(p);if(!d||i<0)return;
 log((why==='bail'||why==='bored')&&(RLEG[p.kind]||{}).bail||(why==='bail'?pickR(d.bailT):pickR([].concat(d.leave[why]||d.leave.down))),'event','',p.kind);
 G.legOut=G.legOut||{};G.legOut[p.kind]=why;if(AM[p.id])AM[p.id].ts=0;delete AM[p.id];G.pc.splice(i,1);if(G.who>=G.pc.length)G.who=0;
+G.pc.filter(q=>(ALLY[q.kind]||{}).only===p.kind).forEach(q=>{log(`${d.short}一離開，${q.name}的綠光也跟著熄滅，消失在空氣裡。`,'event');allyOff(q);});
 if(why!=='bail')say(d.bye[why]||d.bye.down);if(view==='L'+p.id)setView('room');}
 // 還有沒有退路：被困住的房間、不能逃的怪物，都沒有
 const canRun=()=>!ROOM.trapped&&!(FT&&FT.m.noflee);
@@ -3835,9 +3944,9 @@ function abClue(){const keys=[],C=[];HS.forEach(h=>h.acts.forEach(a=>{if(AS(a).d
 return C.find(c=>keys.some(k=>c.includes(k)))||C[0]||null;}
 // 專屬能力還剩幾次（uses 沒寫就是 1 次）
 const abLeft=p=>{const ab=(LG(p)||{}).ab;return ab?(ab.uses||1)-(p.used||[]).filter(x=>x===ab.id).length:0;};
-const abOf=p=>{const d=LG(p);if(!d||!d.ab||d.ab.passive||d.ab.combat||abLeft(p)<=0)return null;if(d.ab.table)return{d,ab:d.ab,ok:true};const o=(ROOM.ability||{})[d.ab.id];return{d,ab:d.ab,o,ok:!!(o&&(o.clue||o.items))||!!abClue()};};
+const abOf=p=>{const d=LG(p);if(!d||!d.ab||d.ab.passive||d.ab.combat)return null;if(d.ab.summon)return{d,ab:d.ab,ok:abLeft(p)>0,no:d.ab.done};if(abLeft(p)<=0)return null;if(d.ab.table)return{d,ab:d.ab,ok:true};const o=(ROOM.ability||{})[d.ab.id];return{d,ab:d.ab,o,ok:!!(o&&(o.clue||o.items))||!!abClue()};};
 // 專屬能力：花夜色、主角兩人理智檢定，換到一條線索（兩人都失敗也拿得到）；整場限一次，記在 p.used
-function legAb(p){const q=abOf(p);if(!q||!q.ok||busy||FT||G.cleared||G.over)return;if(q.ab.table)return useKey(p);const{d,ab}=q,o=Object.assign({},q.o||{});if(!o.clue&&!o.items)o.clue=abClue();
+function legAb(p){const q=abOf(p);if(!q||!q.ok||busy||FT||G.cleared||G.over)return;if(q.ab.table)return useKey(p);if(q.ab.summon)return miracle(p);const{d,ab}=q,o=Object.assign({},q.o||{});if(!o.clue&&!o.items)o.clue=abClue();
 p.used=(p.used||[]).concat(ab.id);log(`${d.short}｜${ab.name}（${ab.note.replace('{ck}',CK)}）`,'roll','',p.kind);log(o.t||pickR(d.abT),'narr');
 HUM().forEach(h=>sanCheck(h,ab.san));applyO({clue:o.clue,items:o.items,lose:o.lose},p);if(o.say)say(o.say);else sayL(p,o.line||pickR(d.abLine));
 for(let i=0;i<(ab.night||1)&&!G.over;i++)tickNight();checkOver();const mon=pendM;pendM=null;render();if(mon&&!G.over&&!G.cleared)startFight(mon,null);}
@@ -3849,6 +3958,15 @@ const KEYT=[{max:25,n:'繁星之彩',c:'#f2c14e',t:'門後是一整片星空。�
 function useKey(p){const d=LG(p),ab=d&&d.ab;if(!ab||!ab.table||abLeft(p)<=0||busy||FT||G.cleared||G.over)return;p.used=(p.used||[]).concat(ab.id);busy=true;
 log(`${d.short}｜${ab.name}（剩 ${abLeft(p)} 次）`,'roll','',p.kind);log(pickR(d.abT),'narr');doorAt(p);sayL(p,pickR(d.abLine));render();
 const r=roll(100),k=KEYT.find(q=>r<=q.max);showDice(r,ab.name,null,k,()=>{busy=false;log(`${d.short}｜${ab.name}・d100 → ${r}　${k.n}`,'roll','',p.kind);log(k.t,'event');k.run(p);checkOver();render();});}
+// v2.7 召喚奇蹟（艾斯林）：不擲骰、不花夜色、整場 1 次，只能在非戰鬥時使用。手套先發綠光，噗卡群晚一點才出現
+const pucaP=()=>G.pc.find(p=>p.kind==='puca'&&p.hp>0),herdN=p=>Math.ceil(p.hp/2);
+const fxOf=(p,k)=>{const q=AM[p.id],f=q&&q.g.userData[k];return f||(()=>{});};
+function miracle(p){const d=LG(p),ab=d&&d.ab;if(!ab||!ab.summon||abLeft(p)<=0||busy||FT||G.cleared||G.over)return;p.used=(p.used||[]).concat(ab.id);
+log(`${d.short}｜${ab.name}（不需要擲骰）`,'roll','',p.kind);log(pickR(d.abT),'narr');fxOf(p,'miracle')();
+addAlly({kind:ab.summon,at:nearAt(p),say:pickR(['……好漂亮的綠光。主人，您也看見了嗎？','主人，請看好口袋。牠們的眼神很調皮呢。'])},true);sayL(p,pickR(d.abLine));
+const u=pucaP(),q=u&&AM[u.id];if(q){const P=q.g.position;q.g.visible=false;q.hold=performance.now()+1000;setTimeout(()=>{if(PCS.includes(q))burst(P.x,P.z,'#4affa0');},900);}render();}
+// 肩上的噗卡：召喚之後就飛下來了。噗卡群的棋子：剩幾隻就畫幾隻
+function syncHerd(){G.pc.forEach(p=>{if(p.kind==='puca')fxOf(p,'herd')(herdN(p));else if(LG(p)&&LG(p).ab.summon)fxOf(p,'perch')(abLeft(p)>0);});}
 // 有怪物可能出現的房間：調查結果、怪事或 preload 裡有怪物
 const MONROOM=HS.some(h=>(h.acts||[]).some(a=>Object.values(a.r||{}).some(o=>o&&o.monster)))||Object.values(EV).some(e=>e&&e.monster)||(ROOM.preload||[]).some(k=>MON[typeof k==='string'?k:(k||{}).kind]);
 let BAIL={};// 開場落跑的擲骰，重新開始同一個房間時不重擲
@@ -3887,7 +4005,7 @@ function nextActor(){if(!FT)return;if(G.over){render();return;}FT.i++;setWho();i
 function hurt(p,d){p.hp=Math.max(0,p.hp-d);log(`${p.name}受到 ${d} 點傷害（HP ${p.hp}/${p.hpM}）`,'san');if(p.ally){if(p.hp<=0)allyLeave(p);else if(LG(p))legCheck(p);}else if(p.hp>0&&p.id==='m')say(pickR(SAY.hit));}
 // v2.5 塵爆（blast）：每 every 輪一次，不用擲命中、波及所有人；傷害只擲一次，各自閃避，成功就減半
 function blastTurn(m,done){const B=m.blast;m.dust=0;setTimeout(()=>{if(!FT||G.over){done();return;}flickT=1;log(B.t,'event');const d=dice(B.dmg);log(`${m.name}｜${B.n}・所有人 ${d} 點傷害，閃避成功減半`,'roll');
-G.pc.slice().forEach(p=>{const s=skillOf(p,{sk:'閃避'}),r=roll(100),l=level(r,s),ok=l.t==='great'||l.t==='ok',v=ok?Math.floor(d/2):d;log(`${p.name}｜閃避 ${s}% → 擲出 ${r}　${l.n}`,'roll');if(v)hurt(p,v);else log(`${p.name}撲倒在地，火焰從頭頂掠過。`,'narr');});checkOver();render();setTimeout(done,1300);},500);}
+G.pc.slice().forEach(p=>{if(!G.pc.includes(p))return;const s=skillOf(p,{sk:'閃避'}),r=roll(100),l=level(r,s),ok=l.t==='great'||l.t==='ok',v=ok?Math.floor(d/2):d;log(`${p.name}｜閃避 ${s}% → 擲出 ${r}　${l.n}`,'roll');if(v)hurt(p,v);else log(`${p.name}撲倒在地，火焰從頭頂掠過。`,'narr');});checkOver();render();setTimeout(done,1300);},500);}
 function monsterTurn(first){const m=FT.m;let n=first?1:m.attacks||1,c=0;busy=true;render();
 const step=()=>{if(!FT||G.over||n<=0){busy=false;if(FT&&!G.over){if(!first)tickNight();checkOver();if(!G.over){if(m.blast&&m.dust===m.blast.every-1)log(m.blast.warn,'event');newRound();}}render();return;}n--;
 const tg=pickR(G.pc),r=roll(100),lv=level(r,m.atk),mi=m.moves?c++%m.moves.length:0,mv=m.moves?m.moves[mi]+'・':'';
@@ -3920,6 +4038,15 @@ function combatAb(){const p=actor(),d=LG(p),ab=d&&d.ab,m=FT.m;if(!ab||!ab.combat
 log(`${d.short}｜${ab.name}（${ab.note}）`,'roll','',p.kind);log(pickR(d.abT),'narr');sayL(p,pickR(d.abLine));render();flickT=1;
 setTimeout(()=>{if(!FT){busy=false;render();return;}const dm=dice(ab.dmg);log(`聖水的白光貫穿了${m.name}——必定命中，無視護甲！`,'get');m.hp=Math.max(0,m.hp-dm);log(`${m.name}受到 ${dm} 點傷害（HP ${m.hp}/${m.hpM}）`,'get');
 sanCheck(p,ab.san);busy=false;checkOver();if(m.hp<=0){endFight('win');return;}nextActor();},900);}
+// v2.7 因果律吞噬（艾斯林）：80 以下成功，不能孤注一擲。夜色倒退 1 格，兩位主角和在場的傳奇夥伴（含她自己）各回復 1d5 HP、1d5 SAN，不超過最大值；倒下的人救不回來
+// 成功、失敗都扣噗卡群 2 HP，上限也跟著少 2：被吃掉的那一隻，治療也補不回來，所以最多就是 2 次
+const sanMax=p=>LG(p)?LG(p).san:(DEFPC.find(q=>q.id===p.id)||{}).san||99;
+function devour(){const p=actor(),d=LG(p),e=d&&d.eat,u=pucaP();if(!e||!u||busy||!FT||G.over)return;const r=roll(100),ok=r<=e.v,lv=level(r,e.v);busy=true;log(pickR(d.eatT),'narr');fxOf(p,'miracle')();render();
+showDice(r,e.name,e.v,lv,()=>{busy=false;log(`${d.short}｜${e.name} ${e.v}% → 擲出 ${r}　${lv.n}`,'roll','',p.kind);
+if(ok){if(G.night>0){G.night=Math.max(0,G.night-e.night);log(`剛才的那一段時間被吃掉了，${CK}回復 ${e.night} 格（${CK} ${G.night}）。`,'get');}
+SANP().filter(q=>q.hp>0&&q.san>0).forEach(q=>{const h0=q.hp,s0=q.san,h=dice(e.hp),n=dice(e.san);q.hp=Math.max(h0,Math.min(q.hpM,h0+h));q.san=Math.max(s0,Math.min(sanMax(q),s0+n));log(`${q.name} HP +${q.hp-h0}（${q.hp}/${q.hpM}）、SAN +${q.san-s0}（${q.san}）`,'get');});sayL(p,pickR(d.eatL));}
+else{log('噗卡心滿意足地舔了舔嘴——牠吃到了別的可能性。什麼也沒有改變。','narr');sayL(p,pickR(d.eatNg));}
+u.hp=Math.max(0,u.hp-2);u.hpM=Math.max(u.hp,u.hpM-2);if(u.hp<=0)allyLeave(u);else log(`一隻噗卡吃飽了，化成綠色的光點。噗卡群剩 ${herdN(u)} 隻（HP ${u.hp}/${u.hpM}）。`,'narr');nextActor();});}
 function useWeak(it){const p=actor(),m=FT.m;log(m.weakT?fm(m.weakT,p.name):`${p.name}拿出「${it}」——${m.name}發出刺耳的尖叫！`,'get');if(!m.keepWeak){G.inv.splice(G.inv.indexOf(it),1);log('失去物品：'+it,'san');}if(m.blast&&m.dust){m.dust=0;log('空中的鱗粉散了，塵爆要重新累積。','get');}
 if(dmgMon(dice(m.weakDmg||'2d6')))return;nextActor();}
 function flee(){const p=actor(),s=skillOf(p,{sk:'閃避'}),r=roll(100),lv=level(r,s);busy=true;render();
@@ -3967,7 +4094,7 @@ const where=()=>`${RUN.title}・${ROOM.name}（第 ${RUN.no}/${RUN.total} 間）
 function send(s){if(typeof sendPrompt==='function')sendPrompt(s);else{if(navigator.clipboard)navigator.clipboard.writeText(s);log('（已複製目前進度，貼給特蕾西婭就能繼續）','roll');}}
 // ===== 畫面 =====
 function render(){const pc=PC(),lim=RUN.limit,n=G.night,fillN=lim?Math.min(12,Math.round(n/lim*12)):Math.min(12,n);
-$('pcs').innerHTML=G.pc.map((p,i)=>`<button class="card${i===G.who?' on':''}${LG(p)?' leg':p.ally?' ally':''}" data-i="${i}" aria-pressed="${i===G.who}" ${FT?'disabled':''}><b>${LG(p)?lgIco(p.kind)+' ':p.ally?`<i class="ti ti-${(ALLY[p.kind]||{}).icon||({crow:'feather',owl:'feather',rat:'mouse',hamster:'clover',woman:'user',man:'user'})[p.kind]||'paw'}" aria-hidden="true"></i> `:''}${p.name}</b>${i===G.who?'<span class="tag">行動中</span>':LG(p)?'<span class="tag">傳奇夥伴</span>':''}<br><i class="ti ti-heart" aria-hidden="true"></i> HP ${p.hp}/${p.hpM}${p.ally&&!LG(p)?'':`　<i class="ti ti-brain" aria-hidden="true"></i> SAN ${p.san}`}${fxRow(p)}</button>`).join('')
+$('pcs').innerHTML=G.pc.map((p,i)=>`<button class="card${i===G.who?' on':''}${LG(p)?' leg':p.ally?' ally':''}" data-i="${i}" aria-pressed="${i===G.who}" ${FT?'disabled':''}><b>${LG(p)?(LG(p).px?pxIco(LG(p).px):lgIco(p.kind))+' ':p.ally?`<i class="ti ti-${(ALLY[p.kind]||{}).icon||({crow:'feather',owl:'feather',rat:'mouse',hamster:'clover',woman:'user',man:'user'})[p.kind]||'paw'}" aria-hidden="true"></i> `:''}${p.name}</b>${i===G.who?'<span class="tag">行動中</span>':LG(p)?'<span class="tag">傳奇夥伴</span>':''}<br><i class="ti ti-heart" aria-hidden="true"></i> HP ${p.hp}/${p.hpM}${p.ally&&!LG(p)?'':`　<i class="ti ti-brain" aria-hidden="true"></i> SAN ${p.san}`}${fxRow(p)}</button>`).join('')
 +`<div class="card night${lim&&lim-n<=5?' warn':''}"><b><i class="ti ti-${RUN.clockIcon||'moon'}" aria-hidden="true"></i> ${CK} ${n}${lim?' / '+lim:''}</b><br>${'■'.repeat(fillN)}${'□'.repeat(12-fillN)}</div>`;
 document.querySelectorAll('#pcs [data-i]').forEach(b=>b.onclick=()=>{if(FT)return;G.who=+b.dataset.i;render();});
 let h='';
@@ -3979,6 +4106,7 @@ if(p){b=weapons(p).map((w,i)=>`<button class="act" data-w="${i}" ${busy?'disable
 if((!p.ally||LG(p))&&m.face){const w=weapons(p)[0];b+=`<button class="act" id="bAim" ${busy?'disabled':''}><i class="ti ti-target" aria-hidden="true"></i> 瞄準那張人臉：${w.n}<small>困難・${w.sk} ${Math.floor(skW(p,w)/2)}%・命中時無視護甲</small></button>`;}
 if((!p.ally||LG(p))&&m.banish)b+=`<button class="act" id="bBan" ${busy?'disabled':''}><i class="ti ti-book-2" aria-hidden="true"></i> 念咒文驅散<small>${m.banish} ${skillOf(p,{sk:m.banish})}%・成功就直接驅散</small></button>`;
 if(LG(p)&&LG(p).ab&&LG(p).ab.combat&&abLeft(p)>0){const ab=LG(p).ab;b+=`<button class="act leg" id="bCab" ${busy?'disabled':''}>${abIco(ab)} ${ab.name}<small>${ab.note}${ab.uses?`・剩 ${abLeft(p)} 次`:''}</small></button>`;}
+if(LG(p)&&LG(p).eat){const e=LG(p).eat,u=pucaP();b+=`<button class="act leg" id="bEat" ${busy||!u?'disabled':''}>${abIco(e)} ${e.name}<small>${u?`${e.v}%・${CK}回復 ${e.night} 格・主角和傳奇夥伴各回復 ${e.hp} HP、${e.san} SAN・剩 ${herdN(u)} 次`:'場上沒有噗卡群'}</small></button>`;}
 if(!p.ally||LG(p))b+=weakIt().map((it,i)=>`<button class="act" data-k="${i}" ${busy?'disabled':''}><i class="ti ti-sparkles" aria-hidden="true"></i> 使用「${it}」<small>不需擲骰</small></button>`).join('');
 if((!p.ally||LG(p))&&!m.noflee)b+=`<button class="act" id="bFlee" ${busy?'disabled':''}><i class="ti ti-run" aria-hidden="true"></i> 逃跑<small>閃避 ${skillOf(p,{sk:'閃避'})}%${ofTag(p,'閃避')}${m.mist?`（海霧 -${m.mist}）`:''}・成功就全員脫離戰鬥</small></button>`;
 b+=relBtn(p);}
@@ -3989,7 +4117,7 @@ return `<button class="act" data-a="${i}" ${why||busy?'disabled':''}><i class="t
 const pg=G.push&&gone(G.push.a),pu=!pg&&G.push&&G.push.h===sel&&G.push.pc===pc.id?`<button id="bPush" class="act push" ${busy?'disabled':''}><i class="ti ti-flame" aria-hidden="true"></i> 孤注一擲：再試一次「${G.push.a.k}」<small>失敗的話會更糟</small></button>`:'';
 const lk=luckP();const lu=!pg&&lk&&G.push&&G.push.h===sel&&G.push.pc===pc.id&&!G.luck?`<button id="bLuck" class="act luck" ${busy?'disabled':''}><i class="ti ti-clover" aria-hidden="true"></i> ${lk.name}的好運：重擲「${G.push.a.k}」<small>這個房間限一次・不花${CK}・結果照常</small></button>`:'';
 h=`<div class="ph"><b>${sel.name}</b><button id="bBack" class="mini"><i class="ti ti-arrow-left" aria-hidden="true"></i> 返回</button></div><p class="desc">${sel.desc}</p><div class="acts">${acts}${lu}${pu}</div>`;}
-else{const ab=G.pc.filter(p=>abOf(p)).map(p=>{const q=abOf(p);return `<button class="act leg" data-ab="${p.id}" ${busy||!q.ok?'disabled':''}>${abIco(q.ab)} ${q.ab.name}（${q.d.short}）<small>${q.ok?q.ab.note.replace('{ck}',CK)+(q.ab.uses?`・剩 ${abLeft(p)} 次`:''):'這裡沒有能買的情報'}</small></button>`;}).join('')+relBtn(pc);
+else{const ab=G.pc.filter(p=>abOf(p)).map(p=>{const q=abOf(p);return `<button class="act leg" data-ab="${p.id}" ${busy||!q.ok?'disabled':''}>${abIco(q.ab)} ${q.ab.name}（${q.d.short}）<small>${q.ok?q.ab.note.replace('{ck}',CK)+(q.ab.uses?`・剩 ${abLeft(p)} 次`:''):q.no||'這裡沒有能買的情報'}</small></button>`;}).join('')+relBtn(pc);
 h=`<p class="desc">點箱庭裡的 ? 標記，或從下面選一個地方調查。現在行動的是 <b>${pc.name}</b>，點上面的角色卡可以換人。</p><div class="acts wrap">${HS.map((x,i)=>`<button class="chip" data-h="${i}">${x.name}${exitAv(x)?' ！':hsDone(x)?' ✓':''}</button>`).join('')}</div>${ab?`<div class="acts" style="margin-top:8px">${ab}</div>`:''}`;}
 if(!G.over&&!G.cleared)h+=fxList(pc);
 $('panel').innerHTML=h;
@@ -4002,6 +4130,7 @@ document.querySelectorAll('#panel [data-k]').forEach(b=>b.onclick=()=>{if(!busy)
 if($('bFlee'))$('bFlee').onclick=()=>{if(!busy)flee();};
 if($('bAim'))$('bAim').onclick=()=>{if(!busy)attack(weapons(actor())[0],1,true);};
 if($('bBan'))$('bBan').onclick=()=>{if(!busy)banish();};
+if($('bEat'))$('bEat').onclick=devour;
 if($('bCab'))$('bCab').onclick=()=>{if(!busy)combatAb();};
 if($('bPush'))$('bPush').onclick=()=>doAct(G.push.h,G.push.a,true);
 if($('bLuck'))$('bLuck').onclick=()=>{const lk=luckP(),q=G.push,who=G.pc.find(p=>p.id===q.pc);if(!lk||!q||busy)return;G.luck=1;log(`${lk.name}抱著瓜子跑到${who.name}腳邊，把瓜子舉高高遞了過來。好像……運氣變好了？`,'get');const st=AS(q.a);delete st.fail[q.pc];G.who=G.pc.indexOf(who);doAct(q.h,q.a,false,true);};
@@ -4010,7 +4139,7 @@ if($('bRe'))$('bRe').onclick=init;
 if($('bNext'))$('bNext').onclick=()=>send(`【${ROOM.final?'調查結束':'房間完成'}】${where()} → ${EX.to||'下一個房間'}\n${state()}${ROOM.final?noteTxt():''}`);
 if($('bEnd'))$('bEnd').onclick=()=>send(`【${G.timeup?'時限已到':'調查中斷'}】${where()}\n${state()}${noteTxt()}`);
 $('bag').innerHTML=`<span><i class="ti ti-backpack" aria-hidden="true"></i> 物品 </span>${(G.relic&&RELIC[G.relic.id]?`<span class="it ${G.relic.left>0?'rel':'used'}">${pxIco(G.relic.id)} ${RELIC[G.relic.id].name}</span>`:'')+G.inv.map(i=>`<span class="it">${i}</span>`).join('')||'<span class="none">還沒有</span>'}<br><span><i class="ti ti-search" aria-hidden="true"></i> 線索 </span>${G.clues.map(i=>`<span class="it">${i}</span>`).join('')||'<span class="none">還沒有</span>'}`;
-$('vA').hidden=!G.pc.some(p=>p.ally&&!LG(p));$('vX').hidden=!FT;legBtns();
+$('vA').hidden=!G.pc.some(p=>p.ally&&!LG(p));$('vX').hidden=!FT;legBtns();syncHerd();
 HS.forEach(x=>{x.sp.material.map=x===sel?TX.sel:exitAv(x)?TX.ex:hsDone(x)?TX.done:TX.on;x.sp.visible=!G.cleared&&!FT;});}
 // ===== 追加碼：GM 判定自由行動後給的一段碼，貼進輸入框就套用，不必重生房間 =====
 const ADDED=new Set();
@@ -4047,7 +4176,7 @@ $('hud').textContent=`${RUN.title}・${ROOM.name}　${ROOM.time||''}`;
 let N0=0;
 // v1.6 駕駛升格為通用技能：舊狀態碼裡少的技能用預設值補上；傳奇夥伴的數值一律用 LEG 的
 function fixPC(){G.pc.forEach(p=>{const d=LG(p);if(d){p.sk=Object.assign({},d.sk);return;}if(p.ally)return;const D=DEFPC.find(q=>q.id===p.id);if(D)Object.keys(D.sk).forEach(k=>{if(p.sk[k]==null)p.sk[k]=D.sk[k];});});}
-function init(){ADDED.clear();const keepNote=G?G.note:null;G=JSON.parse(G0);fixPC();NEXTM=[];if(keepNote!=null)G.note=keepNote;$('note').value=G.note||'';N0=G.night;AST={};sel=null;busy=false;FT=null;pendM=null;door.visible=false;doorL.intensity=0;if(XT){XT.reset();HOME.forEach(q=>q[0].position.copy(q[1]));syncFig();}$('log').innerHTML='';
+function init(){ADDED.clear();EVD=new Set();const keepNote=G?G.note:null;G=JSON.parse(G0);fixPC();NEXTM=[];if(keepNote!=null)G.note=keepNote;$('note').value=G.note||'';N0=G.night;AST={};sel=null;busy=false;FT=null;pendM=null;door.visible=false;doorL.intensity=0;if(XT){XT.reset();HOME.forEach(q=>q[0].position.copy(q[1]));syncFig();}$('log').innerHTML='';
 PCS.forEach(q=>room.remove(q.g));PCS.length=0;DOORS.forEach(d=>room.remove(d.g));DOORS.length=0;AM={};STAY=new Set();legKey='';G.pc.filter(p=>p.ally).forEach(p=>showAlly(p));setView('room');
 if(RUN.no===1&&RUN.goal)log('目標：'+RUN.goal,'get');if(RUN.no===1&&RUN.limit)log(`時限：${CK}到 ${RUN.limit} 之前完成。每做一次行動、每打一輪，${CK}都會加 1。`,'get');
 (ROOM.intro||[]).forEach(x=>log(Array.isArray(x)?x[0]:x,Array.isArray(x)?x[1]:'narr'));
