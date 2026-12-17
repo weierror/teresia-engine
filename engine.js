@@ -3703,7 +3703,7 @@ leave:{bored:['千早闔上筆記本：「太平靜了，寫不成故事。」�
 mad:'千早望著沒有人的地方點了點頭，像是在回答誰。門自己打開了，她頭也不回地走了進去。',
 down:'千早靠著牆慢慢坐下，鑰匙從指間滑落。一扇門在她身後無聲地打開，把她接了進去。'},
 bye:{bored:'千早小姐還是走了呢……好像有點捨不得的樣子。',mad:'千早小姐！……門已經關上了。',down:'千早小姐……請好好休息。'},
-why:{bored:'覺得無聊離開',mad:'走進門裡沒有回來',down:'倒下退場'}},aisling:{name:'艾斯林・奎因',short:'艾斯林',hp:9,san:60,icon:'butterfly',px:'miracle',
+why:{bored:'覺得無聊離開',mad:'走進門裡沒有回來',down:'倒下退場'}},aisling:{name:'艾斯林・奎因',short:'艾斯林',hp:9,san:60,icon:'butterfly',
 sk:{偵查:55,聆聽:40,圖書館使用:35,神秘學:40,鎖匠:60,藝術鑑賞:15,說服:40,急救:75,閃避:30,心理學:45,格鬥:30,射擊:15,駕駛:30},
 guns:[{n:'用「骨鋸」攻擊',dmg:'1d4',sk:'格鬥',v:45}],fist:{n:'近身攻擊',dmg:'1d3',sk:'格鬥'},bail:0,flee:0,
 ab:{id:'miracle',name:'召喚奇蹟',icon:'butterfly',summon:'puca',note:'不需擲骰・噗卡群加入隊伍・整場限一次',done:'這場冒險已經用過了'},
@@ -3783,7 +3783,7 @@ const LICO={chihaya:['................','...KKKK.........','..KeEEeK........','.
 // 以能力 id 查表；千早的能力和她給的狀態是同一把鑰匙。新增主動能力時要在這裡補一個
 const ACICO={doorkey:LICO.chihaya,
 raven:['................','..........KKKK..','........KKnnnpK.','.......KnnnppPK.','......KnnnpPpnK.','.....KnnnpPpnnK.','....KnnnpPpnnK..','....KnnpPpnnnK..','...KnnpPpnnnK...','...KnpPpnnKK....','...KpPpnnnK.....','...KPpnKKK......','..KPKKK.........','.KPK............','.KK.............','................'],
-// v2.7 艾斯林的專屬 icon（綠色小妖精）：召喚奇蹟的按鈕和她的角色卡共用；devour 是因果律吞噬
+// v2.7 艾斯林的專屬 icon（綠色小妖精）：召喚奇蹟的按鈕用；角色卡和記錄和其他傳奇夥伴一樣用白色線條；devour 是因果律吞噬
 miracle:['................','.ff..........ff.','fFFf..j..j..fFFf','fFhFf.jjjj.fFhFf','fFhhFfjwwjfFhhFf','.fFhhFjjjjFhhFf.','.fFFhhFjjFhhFFf.','..ffFFFjjFFFff..','...fffjjjjfff...','..fFFfjjjjfFFf..','.fFhFf.jj.fFhFf.','.fFhf..jj..fhFf.','..ff..j..j..ff..','......j..j......','.....j....j.....','................'],
 devour:['................','.....jjjjj......','...jjFFFFFjj....','..jFFFFFFFFFj...','..jFFwkFFFFwj...','.jFFFwkFFwkj....','.jFFFFFFwkj...h.','.jFFFFFwkj...hwh','.jfFFFFFwkj...h.','.jfFFFFFFwkj....','..jfFFFFFFFwj...','..jffFFFFFFFj...','...jjffFFFjj....','.....jjjjj......','................','................'],
 venatio:['................','.......R........','.......RR.......','......RRR.......','......RgRR......','.....RRgRR.R....','...R.RgggRRR....','..RR.RgygRRR....','..RRRRgyggRRR...','..RRggyyygRRR...','..RRgyyYyyggRR..','..RRgyYYYyygRR..','..RRgyYwYYygRR..','...RRgyYwYygR...','....RRggggRR....','......RRRR......']};
@@ -4094,7 +4094,7 @@ const where=()=>`${RUN.title}・${ROOM.name}（第 ${RUN.no}/${RUN.total} 間）
 function send(s){if(typeof sendPrompt==='function')sendPrompt(s);else{if(navigator.clipboard)navigator.clipboard.writeText(s);log('（已複製目前進度，貼給特蕾西婭就能繼續）','roll');}}
 // ===== 畫面 =====
 function render(){const pc=PC(),lim=RUN.limit,n=G.night,fillN=lim?Math.min(12,Math.round(n/lim*12)):Math.min(12,n);
-$('pcs').innerHTML=G.pc.map((p,i)=>`<button class="card${i===G.who?' on':''}${LG(p)?' leg':p.ally?' ally':''}" data-i="${i}" aria-pressed="${i===G.who}" ${FT?'disabled':''}><b>${LG(p)?(LG(p).px?pxIco(LG(p).px):lgIco(p.kind))+' ':p.ally?`<i class="ti ti-${(ALLY[p.kind]||{}).icon||({crow:'feather',owl:'feather',rat:'mouse',hamster:'clover',woman:'user',man:'user'})[p.kind]||'paw'}" aria-hidden="true"></i> `:''}${p.name}</b>${i===G.who?'<span class="tag">行動中</span>':LG(p)?'<span class="tag">傳奇夥伴</span>':''}<br><i class="ti ti-heart" aria-hidden="true"></i> HP ${p.hp}/${p.hpM}${p.ally&&!LG(p)?'':`　<i class="ti ti-brain" aria-hidden="true"></i> SAN ${p.san}`}${fxRow(p)}</button>`).join('')
+$('pcs').innerHTML=G.pc.map((p,i)=>`<button class="card${i===G.who?' on':''}${LG(p)?' leg':p.ally?' ally':''}" data-i="${i}" aria-pressed="${i===G.who}" ${FT?'disabled':''}><b>${LG(p)?lgIco(p.kind)+' ':p.ally?`<i class="ti ti-${(ALLY[p.kind]||{}).icon||({crow:'feather',owl:'feather',rat:'mouse',hamster:'clover',woman:'user',man:'user'})[p.kind]||'paw'}" aria-hidden="true"></i> `:''}${p.name}</b>${i===G.who?'<span class="tag">行動中</span>':LG(p)?'<span class="tag">傳奇夥伴</span>':''}<br><i class="ti ti-heart" aria-hidden="true"></i> HP ${p.hp}/${p.hpM}${p.ally&&!LG(p)?'':`　<i class="ti ti-brain" aria-hidden="true"></i> SAN ${p.san}`}${fxRow(p)}</button>`).join('')
 +`<div class="card night${lim&&lim-n<=5?' warn':''}"><b><i class="ti ti-${RUN.clockIcon||'moon'}" aria-hidden="true"></i> ${CK} ${n}${lim?' / '+lim:''}</b><br>${'■'.repeat(fillN)}${'□'.repeat(12-fillN)}</div>`;
 document.querySelectorAll('#pcs [data-i]').forEach(b=>b.onclick=()=>{if(FT)return;G.who=+b.dataset.i;render();});
 let h='';
