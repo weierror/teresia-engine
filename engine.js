@@ -3471,7 +3471,125 @@ f.pack(g,[hg,ID,pf.g,SB,RB,...ER,...[aR,aL].flatMap(q=>[q.u,q.w,q.h])]);
 return t=>{b.rotation.z=Math.sin(t*.7)*.012;hg.rotation.y=-.04+Math.sin(t*.42)*.12;hg.rotation.z=.05+Math.sin(t*.55)*.025;hg.rotation.x=Math.sin(t*.8)*.012;aR.set(V(-.2,5.0+Math.sin(t*1.1)*.012,.6),V(-.6,-1.2,.1));aL.set(V(.74,3.2+Math.sin(t*.9)*.015,.16+Math.sin(t*.8)*.02),V(.5,0,-1));
 ER.forEach((e,i)=>{e.rotation.z=Math.sin(t*1.6+i)*.1;});ID.rotation.z=Math.sin(t*1.2)*.04;SB.rotation.z=Math.sin(t*1.1)*.03;RB.rotation.z=Math.sin(t*.9)*.04;if(pf.g.visible)pf.tick(t);
 const u=(performance.now()-t0)/1000,k=u<3.2?f.ss(u,0,.5)*(1-f.ss(u,2,3.2))*(.88+.12*Math.sin(u*16)):0;GV.emissiveIntensity=GD.emissiveIntensity=k*.7;hl.forEach((m,i)=>{m.visible=k>0;m.material.opacity=k*.9;m.position.copy([aR,aL][i].h.position);m.scale.setScalar(1+.5*k);});ml.intensity=k*.3;};});}
-const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow,xiaoling:buildXiaoling,imp:buildImp,palewhale:buildPalewhale,noctis:buildNoctis,vittorio:buildVittorio,chihaya:buildChihaya,goth:buildGoth,moto:buildMoto,police:buildPolice,houndmaster:buildHoundmaster,ironfist:buildIronfist,kingpin:buildKingpin,bigfoot:buildBigfoot,mothfairy:buildMothfairy,hippie:buildHippie,arsonist:buildArsonist,sorcerer:buildSorcerer,gabriel:buildGabriel,puca:buildPuca,aisling:buildAisling};
+// ===== v2.8 外星異形（xeno 系列）：甲殼一塊一塊蓋在肌肉上，縫隙透出紅色 =====
+// 暴君和混種暴君共用的身體：駝背、巨大的斜方肌把頭壓在肩膀前面，垂到膝蓋的長手臂和大爪，往後上方拉長的頭殼、沒有嘴唇的骷髏臉
+// o：sk 皮膚、sd 暗部、pl／pd 甲殼、eye／glow 眼睛的光、vel 底座絨布、flesh 混種暴君的裸露血肉和脫落的人皮
+function xenoBrute(o){return piece(g=>{pBase(1.4,o.vel);const b=new THREE.Group();g.add(b);DEF=b;const f=folk(o.sk);let _s=o.seed||71;const rr=()=>{_s=(_s*9301+49297)%233280;return _s/233280;};
+// 甲殼紋路貼圖：一格一格不規則的甲片，中間亮、邊緣暗，有一圈圈的生長紋，甲片之間的縫是 seam 色。k 是甲殼格子的比例，其他格子畫成皮膚 skin（混種暴君用）
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),chit=(N,base,dark,seam,k,skin,sd)=>(x,W,H)=>{let q=sd;const r2=()=>{q=(q*9301+49297)%233280;return q/233280;};const S=[];for(let i=0;i<N;i++)S.push([r2()*W,r2()*H,r2()<k]);
+const B=hx(base),D=hx(dark),R=hx(seam),K=skin&&hx(skin),im=x.createImageData(W,H),rad=W/Math.sqrt(N)*.62;
+for(let py=0;py<H;py++)for(let px=0;px<W;px++){let d1=1e9,d2=1e9,a=null,b=null;for(const c of S)for(let ox=-W;ox<=W;ox+=W)for(let oy=-H;oy<=H;oy+=H){const d=Math.hypot(px-c[0]-ox,py-c[1]-oy);if(d<d1){d2=d1;b=a;d1=d;a=c;}else if(d<d2){d2=d;b=c;}}
+const e=d2-d1,j=(py*W+px)*4,n=.94+.06*Math.sin(px*1.7+py*.9)*Math.sin(py*1.3-px*.4);let c;
+if(!a[2]){c=e<1.3&&b[2]?D:K.map(v=>v*n);}
+else if(e<1.5)c=(b[2]||!K)?R:D;
+else{const t=Math.min(1,d1/rad),g=(d1%5)<.9?.92:1,ed=e<3.2?.8:1;c=B.map((v,i)=>(v+(D[i]-v)*t*.75)*g*ed*n);}
+im.data.set([c[0],c[1],c[2],255],j);}x.putImageData(im,0,0);};
+const SF=f.SKN,SK=f.pat(128,128,chit(o.flesh?20:12,o.flesh?o.pl:o.sk,o.flesh?o.pd:o.sd,o.seam,o.flesh?.3:1,o.flesh?o.sk:null,o.seed||71),2,1.5),SD=M(o.sd),PL=f.pat(96,96,chit(12,o.pl,o.pd,'#b0161c',1,null,(o.seed||71)+5),2,1),PD=f.pat(96,96,chit(12,o.pd,'#1e1a1c','#9a1218',1,null,(o.seed||71)+9),2,1),RS=M('#b8141a',{e:'#7a0606'}),VD=M('#120a0c'),TH=M('#e6dcc6'),GU=M('#6a161c'),CL=M('#1c1416'),EY=BM(o.eye),FL=M('#9e2228',{e:'#2a0404'}),FW=M('#c8404a',{e:'#3a0808'});
+// 甲殼：一塊壓扁的球，底下墊一圈大一點的紅色，看起來就是縫隙在發光
+const pl=(par,p,n,w,h,d,mt)=>{const q=new THREE.Group();q.position.set(p[0],p[1],p[2]);q.quaternion.setFromUnitVectors(V(0,0,1),n.clone().normalize());(par||DEF).add(q);sph(1,RS,q,[0,0,-d*.2],[w*1.07,h*1.07,d*.8]);sph(1,mt||PL,q,[0,0,0],[w,h,d]);return q;};
+// 一節一節的護甲環（手臂、小腿），節和節之間是紅色
+const bands=(par,y0,y1,n,r0,r1)=>{for(let i=0;i<n;i++){const u=i/(n-1||1),y=y0+(y1-y0)*u,r=r0+(r1-r0)*u;sph(r,i%2?PD:PL,par,[0,y,0],[1,.42,1]);if(i)add(new THREE.TorusGeometry(r*.93,.022,5,16),RS,par,[0,y-(y1-y0)/(n-1)*.5,0]).rotation.x=Math.PI/2;}};
+// 腿：粗壯的大腿、後面鼓起的小腿，前面一塊長甲殼；寬大的腳掌和三根粗趾
+[-1,1].forEach(s=>{const H=V(s*.6,3.9,-.05),K=V(s*.8,2.4,.3),A=V(s*.74,1.0,-.12);cyl(H,K,.7,.5,SK);sph(.7,SK,null,H.toArray());sph(.5,SK,null,K.toArray());pl(null,[s*.8,2.42,.7],V(s*.1,.25,1),.3,.2,.07);cyl(K,A,.5,.32,SK);
+sph(.52,SK,null,[s*.88,3.25,.1],[.8,1.35,.9]);sph(.44,SK,null,[s*.48,3.2,.36],[.8,1.25,.8]);sph(.42,SK,null,[s*.78,1.9,-.16],[1,1.45,1]);
+pl(null,[s*.82,1.68,.32],V(s*.15,.05,1),.28,.6,.16);pl(null,[s*1.0,3.3,.32],V(s,.1,.6),.28,.44,.13);
+sph(.42,SK,null,[s*.76,.8,.2],[1.05,.5,1.5]);sph(.3,SD,null,[s*.74,.95,-.26]);for(let i=0;i<3;i++){const x=s*.76+(i-1)*.21;sph(.13,SK,null,[x,.72,.74],[1,.75,1.5]);add(new THREE.ConeGeometry(.07,.26,5),CL,null,[x,.7,.98]).rotation.x=Math.PI/2;}});
+sph(.78,SK,null,[0,4.05,-.05],[1.15,.72,.82]);
+// 上半身：往前駝，跟著呼吸起伏
+const sp=new THREE.Group();sp.position.set(0,4.1,0);b.add(sp);DEF=sp;
+sph(.56,SK,null,[0,.45,.06],[1.05,1,.8]);sph(1,SK,null,[0,1.45,.1],[1.2,.88,.74]);sph(1,SK,null,[0,2.0,-.25],[1.12,.52,.74]);
+// 腹部的甲殼、胸口的 Y 字紅縫、肋骨
+for(let r=0;r<3;r++)[-1,1].forEach(s=>pl(sp,[s*.2,.14+r*.29,.6+r*.05],V(s*.25,.05,1),.17,.12,.09));
+[-1,1].forEach(s=>{sph(.5,SK,null,[s*.46,1.55,.62],[1.05,.78,.62]);f.tube([V(s*.06,1.2,.98),V(s*.5,1.12,.96),V(s*.86,1.3,.78)],.03,RS,sp,10);for(let i=0;i<3;i++)f.tube([V(s*.66,1.08-i*.2,.62),V(s*1.04,1.0-i*.2,.28),V(s*1.18,.92-i*.2,-.2)],.03,RS,sp,10);
+f.tube([V(0,1.92,.82),V(s*.5,2.05,.66),V(s*1.0,2.0,.4)],.035,RS,sp,10);sph(.4,SK,null,[s*.95,.95,.2],[.6,1.2,.9]);});f.tube([V(0,1.95,.88),V(0,1.55,1.0),V(0,1.12,.96)],.03,RS,sp,10);
+// 背脊：沿著脊椎的一排暗色甲殼
+[[.35,-.62],[.75,-.74],[1.15,-.84],[1.55,-.9],[1.95,-.96],[2.3,-.84]].forEach((q,i)=>{pl(sp,[0,q[0],q[1]],V(0,.25,-1),.32-i*.01,.17,.12,PD);[-1,1].forEach(s=>pl(sp,[s*.42,q[0]+.05,q[1]+.12],V(s*.6,.2,-1),.2,.14,.09));});
+// 肩膀：鼓起的三角肌和兩層肩甲
+[-1,1].forEach(s=>{sph(.58,SK,null,[s*1.3,1.85,0],[1,1.05,1]);pl(sp,[s*1.42,2.12,.02],V(s,1,0),.5,.44,.2,PD);pl(sp,[s*1.6,1.78,.05],V(s,.35,0),.38,.32,.15);});
+// 手臂：上臂是肌肉，前臂套著一節一節的甲殼；手掌很大，四根長爪
+const A=[-1,1].map(s=>{const q=f.ik(sp,V(s*1.38,1.72,0),1.45,1.45);sph(.52,SK,q.u);cyl(V(0,0,0),V(0,-1.45,0),.5,.4,SK,q.u);sph(.4,SK,q.u,[0,-.62,.12],[1,1.4,1]);sph(.42,SK,q.w);cyl(V(0,0,0),V(0,-1.45,0),.42,.3,SK,q.w);bands(q.w,-.3,-1.2,4,.47,.36);
+const h=q.h;sph(.36,SK,h,[0,-.2,0],[1.1,1.1,.72]);const FG=[];for(let i=0;i<4;i++){const k=new THREE.Group(),k2=new THREE.Group();k.position.set((i-1.5)*.17,-.46,0);h.add(k);sph(.1,SD,k);cyl(V(0,0,0),V(0,-.34,0),.09,.075,SK,k);k2.position.y=-.34;k.add(k2);sph(.08,SD,k2);cyl(V(0,0,0),V(0,-.26,0),.075,.055,SK,k2);
+const c=add(new THREE.ConeGeometry(.055,.36,5),CL,k2,[0,-.42,.03]);c.rotation.x=Math.PI-.25;FG.push([k,k2]);}cyl(V(-s*.3,-.12,.06),V(-s*.44,-.44,.2),.09,.07,SK,h);add(new THREE.ConeGeometry(.05,.24,5),CL,h,[-s*.5,-.6,.26]).rotation.x=Math.PI;return Object.assign(q,{FG});});
+// 頭：壓在肩膀前面；往後上方拉長的頭殼，頂上一排甲殼
+const hd=new THREE.Group();hd.position.set(0,2.5,.98);hd.scale.setScalar(1.35);sp.add(hd);DEF=hd;sph(.3,VD,null,[0,-.12,-.12],[1,1,.8]);
+sph(.42,o.flesh?SF:SK,null,[0,.32,-.26],[.84,.86,1.4]).rotation.x=.8;for(let i=0;i<4;i++)pl(hd,[0,.42+i*.12,-.04-i*.15],V(0,.8,.6-i*.25),.09,.15,.05,PD);[-1,1].forEach(s=>f.tube([V(s*.18,.32,.22),V(s*.27,.5,-.1),V(s*.24,.72,-.5)],.025,SD,hd,10));
+sph(.34,SF,null,[0,0,.12],[.86,1,.86]);sph(.3,SD,null,[0,.15,.32],[1.08,.28,.52]);[-1,1].forEach(s=>{sph(.17,SF,null,[s*.2,-.05,.28],[.6,.8,.6]);sph(.09,VD,null,[s*.12,.06,.39],[1.25,.8,.5]);sph(.045,EY,null,[s*.12,.06,.43],[1.35,.8,.6]);f.glow(hd,[s*.12,.06,.5],.34,o.glow,.95);});
+sph(.05,VD,null,[0,-.06,.45],[1,1.5,.6]);[-1,1].forEach(s=>sph(.03,VD,null,[s*.04,-.08,.46],[.8,1.4,.6]));
+// 沒有嘴唇的嘴：牙齦和一整排露出來的牙齒，兩邊拉著肌腱
+sph(.17,GU,null,[0,-.2,.3],[1.05,.7,.6]);sph(.16,SD,null,[0,-.32,.27],[1,.5,.7]);sph(.08,VD,null,[0,-.235,.39],[1.3,.3,.4]);for(let i=0;i<8;i++){const a=(i-3.5)*.16,x=Math.sin(a)*.15,z=.31+Math.cos(a)*.085;add(new THREE.ConeGeometry(.018,.07,4),TH,null,[x,-.2,z]).rotation.x=Math.PI;add(new THREE.ConeGeometry(.016,.06,4),TH,null,[x,-.27,z-.01]);}
+[-1,1].forEach(s=>{f.tube([V(s*.15,-.2,.36),V(s*.26,-.05,.24),V(s*.32,.08,.08)],.022,SD,hd,8);f.tube([V(s*.1,-.34,.3),V(s*.2,-.52,.12),V(s*.35,-.7,-.05)],.04,SF,hd,8);});
+DEF=sp;sph(.28,SD,null,[0,2.1,.72],[1.1,1.1,.9]);
+// 混種暴君：好幾處皮被撕開、露出鮮紅的血肉，還掛著一片一片脫落的人皮
+if(o.flesh){const FS2=M('#c78872'),flap=(par,p,n,w,L,cv)=>{const q=new THREE.Group();q.position.set(p[0],p[1],p[2]);q.quaternion.setFromUnitVectors(V(0,0,1),n.clone().normalize());par.add(q);add(surf(10,12,(u,v)=>{const x=(u-.5)*w*(1-v*.5)+Math.sin(v*5+u*3)*.03,y=-v*L;return[x,y,.03+v*v*cv+Math.sin(u*3.1)*.03];}),FS2,q);return q;};
+const raw=(par,p,n,w,h)=>{const q=new THREE.Group();q.position.set(p[0],p[1],p[2]);q.quaternion.setFromUnitVectors(V(0,0,1),n.clone().normalize());par.add(q);sph(1,FL,q,[0,0,0],[w,h,.16]);for(let i=0;i<6;i++){const x=(rr()-.5)*w*1.3;f.tube([V(x,h*.75,.13),V(x+(rr()-.5)*.08,0,.17),V(x+(rr()-.5)*.1,-h*.75,.13)],.02,FW,q,6);}sph(1,FS2,q,[0,h*.92,-.02],[w*1.05,.07,.18]);return q;};
+[[sp,[-.5,1.15,.72],V(-.35,0,1),.5,.48],[sp,[.42,.3,.55],V(.35,-.1,1),.34,.34],[sp,[.3,2.05,-.95],V(.2,.4,-1),.55,.36],[sp,[-1.12,1.2,.25],V(-1,0,.3),.3,.42],[b,[-1.22,3.2,.25],V(-1,0,.5),.3,.5],[b,[.62,2.0,.42],V(.6,0,1),.22,.36]].forEach(q=>raw(q[0],q[1],q[2],q[3],q[4]));
+[[sp,[-.5,1.66,.66],V(-.35,.2,1),.5,.5,.18],[sp,[.42,.66,.6],V(.35,0,1),.34,.42,.14],[sp,[-1.18,1.66,.22],V(-1,.2,.3),.3,.5,.18],[sp,[.3,2.38,-.98],V(.2,.6,-1),.44,.42,.16],[b,[-1.25,3.72,.25],V(-1,.1,.5),.3,.5,.14],[b,[.62,2.38,.5],V(.6,.1,1),.24,.38,.12]].forEach(q=>flap(q[0],q[1],q[2],q[3],q[4],q[5]));
+A.forEach(q=>{raw(q.u,[0,-.75,.38],V(0,.05,1),.3,.45);flap(q.u,[0,-.28,.42],V(0,.1,1),.28,.42,.14);});
+raw(hd,[-.2,.08,.26],V(-.6,0,1),.13,.18);flap(hd,[-.22,.28,.24],V(-.6,.3,1),.16,.24,.08);
+// 稀疏的人類長髮：從拉長的頭殼上一撮一撮垂下來，有些地方已經禿了
+const HR=[M(o.hair),M('#3e3430'),M('#1a1614')],X=V(1,0,0),PN=V(0,.7,.72).normalize();for(let i=0;i<17;i++){const t=-.35+rr()*1.15,a=(rr()*2-1)*1.75;if(Math.abs(a)<.35&&t>.1&&rr()<.7)continue;const r=.34*Math.sqrt(Math.max(.05,1-t*t)),C=V(0,.32+.42*t,-.26-.41*t),R0=C.clone().addScaledVector(X,Math.sin(a)*r).addScaledVector(PN,Math.cos(a)*r),out=R0.clone().sub(C).normalize(),L=.9+rr()*.9,sw=(rr()-.5)*.25;
+f.lock(hd,[R0.clone().addScaledVector(out,-.02),R0.clone().addScaledVector(out,.07),V(R0.x*1.25+out.x*.12,R0.y-.25,R0.z-.08+Math.min(0,out.z)*.1),V(R0.x*1.45+sw,R0.y-.25-L*.5,R0.z-.18),V(R0.x*1.5+sw*1.6,R0.y-.25-L,R0.z-.22+sw*.4)],.028+rr()*.018,HR[i%3]);}}
+// 姿勢：前臂垂到膝蓋，手指半握
+sp.rotation.x=.16;A[0].set(V(-1.85,-1.5,.45),V(-.5,0,-1));A[1].set(V(1.85,-1.5,.45),V(.5,0,-1));A.forEach(q=>q.FG.forEach((k,i)=>{k[0].rotation.x=.45+i*.05;k[1].rotation.x=.65;}));
+f.pack(g,[sp,hd]);return t=>{const br=Math.sin(t*1.5);sp.position.y=4.1+br*.04;sp.scale.setScalar(1+br*.015);hd.rotation.set(-.2+Math.sin(t*.9)*.04,Math.sin(t*.45)*.3,Math.sin(t*.6)*.05);};});}
+// 外星異形暴君（v2.8）：灰色的皮膚、灰色的甲殼，縫隙透出紅色，眼睛發出黃光
+function buildXenotyrant(){return xenoBrute({sk:'#7e8389',sd:'#575c63',pl:'#6a7078',pd:'#474c53',eye:'#ffe14a',glow:'#ffcc20',vel:'#2a2f38',seed:71,seam:'#7a2a2a'});}
+// 外星人類混種暴君（v2.8）：比暴君更高大；皮膚是人的膚色，好幾處裸露血肉、掛著脫落的人皮，縫隙透出紅色，眼睛發出紅光
+function buildXenohybrid(){return xenoBrute({sk:'#d6a08a',sd:'#a86c5c',pl:'#b07c6c',pd:'#7c4a42',eye:'#ff3020',glow:'#ff2010',vel:'#4a1a1c',seed:83,flesh:1,seam:'#a01818',hair:'#2a2220'});}
+// 外星異形追蹤者（v2.8）：蹲伏的獵手，淡粉紫色的皮膚、紫灰色的四肢；尖長的頭裂成一張大嘴、垂著黑舌頭，頭後一圈甲殼；背脊一排甲殼和骨刺，長尾巴一節一節捲起來，尾端三根鉤爪；縫隙透出紅色。會不停地嗅聞
+function buildXenotracker(){return piece(g=>{pBase(1.3,'#3a2434');const b=new THREE.Group();g.add(b);DEF=b;const f=folk('#dab6c2');
+const SK=f.SKN,SD=M('#b48c9e'),LM=M('#8c7092'),LD=M('#5e4868'),PL=M('#c49cb0'),PD=M('#6e4c62'),RS=M('#b01c2c',{e:'#5a0408'}),VD=M('#140a0e'),TH=M('#efe6d0'),MO=M('#9a2030',{e:'#2a0408'}),TO=M('#2a1820'),CL=M('#1c1218');
+const pl=(par,p,n,w,h,d,mt)=>{const q=new THREE.Group();q.position.set(p[0],p[1],p[2]);q.quaternion.setFromUnitVectors(V(0,0,1),n.clone().normalize());(par||DEF).add(q);sph(1,RS,q,[0,0,-d*.2],[w*1.12,h*1.12,d*.8]);sph(1,mt||PL,q,[0,0,0],[w,h,d]);return q;};
+const seg=(A,B,r0,r1,mt,par,band)=>{cyl(A,B,r0,r1,mt,par);if(band){const n=B.clone().sub(A),L=n.length();n.normalize();for(let i=1;i<band;i++){const p=A.clone().addScaledVector(n,L*i/band),r=r0+(r1-r0)*i/band;const m=add(new THREE.TorusGeometry(r*.97,r*.08,5,14),RS,par);m.position.copy(p);m.quaternion.setFromUnitVectors(V(0,0,1),n);}}};
+const claw=(par,p,d,L,r)=>{const c=add(new THREE.ConeGeometry(r,L,5),CL,par);c.position.copy(p).addScaledVector(d,L/2);c.quaternion.setFromUnitVectors(UP,d.clone().normalize());};
+// 身體：屁股壓低、胸口抬高
+sph(.5,SK,null,[0,1.75,-.55],[1.02,.9,1.1]);sph(.55,SK,null,[0,2.05,-.05],[.95,1,1.1]);sph(.68,SK,null,[0,2.5,.42],[1.05,1,.95]);sph(.4,SD,null,[0,2.0,.25],[.8,.7,.8]);
+[-1,1].forEach(s=>{for(let i=0;i<4;i++)f.tube([V(s*.18,2.55-i*.18,1.02-i*.06),V(s*.52,2.45-i*.18,.82-i*.08),V(s*.7,2.35-i*.18,.35-i*.08)],.025,RS,null,8);});
+// 背脊：甲殼一片疊一片，兩側長著骨刺
+const DP=new THREE.CatmullRomCurve3([V(0,2.1,-1.0),V(0,2.5,-.45),V(0,2.98,.12),V(0,3.25,.58)]);for(let i=0;i<9;i++){const u=i/8,p=DP.getPoint(u),tg=DP.getTangent(u),n=V(1,0,0).cross(tg).normalize().negate();pl(null,p.toArray(),n.clone().addScaledVector(tg,-.4),.2-u*.04,.16,.08,i%2?PD:PL);
+[-1,1].forEach(s=>{const c=add(new THREE.ConeGeometry(.035,.22+.12*Math.sin(u*3),4),i%3?SD:RS,null);c.position.copy(p).add(V(s*.24,-.06,0));c.quaternion.setFromUnitVectors(UP,n.clone().add(V(s*.9,0,0)).addScaledVector(tg,-.5).normalize());});}
+// 前腳：撐在地上，紫灰色，前臂一節一節，四根長爪往前抓
+[-1,1].forEach(s=>{const S=V(s*.55,2.45,.62),E=V(s*.98,1.6,.88),W=V(s*.88,.86,1.38);sph(.36,SK,null,[s*.52,2.5,.58]);seg(S,E,.3,.22,SK);sph(.22,LM,null,E.toArray());seg(E,W,.22,.15,LM,null,4);pl(null,[s*1.05,1.25,1.02],V(s,.1,.5),.14,.3,.08,PD);
+sph(.2,LM,null,[W.x,.72,W.z+.12],[1.1,.5,1.3]);for(let i=0;i<4;i++){const a=(i-1.5)*.32,P=V(W.x+Math.sin(a)*.14,.7,W.z+.22+Math.cos(a)*.05),D=V(Math.sin(a)*.4,-.25,1).normalize();seg(P,P.clone().addScaledVector(D,.26),.045,.035,LD);claw(null,P.clone().addScaledVector(D,.26),D.clone().add(V(0,-.6,0)).normalize(),.2,.035);}
+// 後腳：蹲著，大腿肌肉、往後折的小腿
+const H=V(s*.48,1.72,-.5),K=V(s*.86,1.5,.22),Ak=V(s*.74,1.0,-.78),Ft=V(s*.74,.68,-.32);sph(.42,SK,null,H.toArray(),[1,1,1.2]);seg(H,K,.36,.26,SK);sph(.25,SD,null,K.toArray());seg(K,Ak,.24,.15,LM,null,3);sph(.15,LM,null,Ak.toArray());seg(Ak,Ft,.15,.12,LM);
+sph(.17,LM,null,[Ft.x,.7,Ft.z+.05],[1.1,.5,1.6]);for(let i=0;i<3;i++){const P=V(Ft.x+(i-1)*.1,.68,Ft.z+.22);claw(null,P,V((i-1)*.2,-.2,1).normalize(),.22,.035);}});
+// 頭：尖長的頭裂成上下兩片顎，裡面是一圈一圈的牙齒和黑舌頭；頭後一圈甲殼
+const hd=new THREE.Group();hd.position.set(0,3.05,.95);b.add(hd);DEF=hd;const R=.38,Ln=1.45,rp=v=>R*interp([[0,.92],[.18,1],[.55,.7],[1,.12]],v);
+const jaw=(par,up,mt,k)=>add(surf(26,18,(u,v)=>{const a=up?u*Math.PI:Math.PI+u*Math.PI,r=rp(v)*k;return[Math.cos(a)*r,Math.sin(a)*r*(up?.86:.55),-.25+v*Ln];}),mt,par);
+const uj=new THREE.Group();hd.add(uj);jaw(uj,1,SK,1);jaw(uj,1,MO,.94);const lj=new THREE.Group();lj.position.z=-.2;hd.add(lj);const lw=new THREE.Group();lw.position.z=.2;lj.add(lw);jaw(lw,0,SD,1);jaw(lw,0,MO,.94);
+sph(R*.96,SK,hd,[0,0,-.24],[1,.86,.8]);[-1,1].forEach(s=>{sph(.06,VD,hd,[s*.24,.12,.2],[.8,.6,1]);sph(.025,M('#5a0a10',{e:'#ff2a14'}),hd,[s*.25,.12,.24]);sph(.04,VD,uj,[s*.05,.06,1.1],[.6,.6,1.4]);});
+for(let i=0;i<9;i++){const v=.22+i*.085,z=-.25+v*Ln;[-1,1].forEach(s=>{add(new THREE.ConeGeometry(.024,.13-i*.006,4),TH,uj,[s*rp(v)*.9,-.04,z]).rotation.x=Math.PI;add(new THREE.ConeGeometry(.022,.11-i*.006,4),TH,lw,[s*rp(v)*.9,.03,z]);});}
+const tq=new THREE.Group();tq.position.set(0,-.05,.3);lw.add(tq);f.tube([V(0,0,0),V(0,-.02,.4),V(0,.02,.75),V(.04,-.08,1.05),V(-.02,-.25,1.25),V(.03,-.42,1.3)],.03,TO,tq,18);
+for(let i=0;i<9;i++){const a=-1.25+i*.31,c=add(new THREE.ConeGeometry(.08,.34+.12*Math.cos(a),4),i%2?PD:PL,hd);c.position.set(Math.sin(a)*.3,.22+Math.cos(a)*.16,-.32);c.quaternion.setFromUnitVectors(UP,V(Math.sin(a)*.8,.7,-.9).normalize());}pl(hd,[0,.32,.05],V(0,1,-.3),.2,.3,.07,PD);
+hd.rotation.x=-.42;uj.rotation.x=-.08;lj.rotation.x=.5;DEF=b;sph(.34,SK,null,[0,2.88,.78],[.9,.9,1]);
+// 尾巴：一節一節捲起來，節與節之間是紅縫；尾端三根鉤爪
+const tl=new THREE.Group();tl.position.set(0,1.82,-.95);b.add(tl);const TC=new THREE.CatmullRomCurve3([V(0,0,0),V(0,-.38,-.6),V(0,-.42,-1.35),V(0,.12,-1.9),V(0,1.0,-1.98),V(0,1.75,-1.75),V(0,2.12,-1.22),V(0,1.98,-.74)]);const N=22;
+for(let i=0;i<N;i++){const u0=i/N,u1=(i+1)/N,A=TC.getPoint(u0),B=TC.getPoint(u1),r0=.3*(1-u0)+.06,r1=.3*(1-u1)+.06,d=B.clone().sub(A).normalize();cyl(A,B,r0*.92,r1*.92,SK,tl);const m=sph(1,i%2?PD:LM,tl,A.toArray(),[r0*1.06,r0*.42,r0*1.06]);m.quaternion.setFromUnitVectors(UP,d);const rg=add(new THREE.TorusGeometry(r0*.98,r0*.07,5,14),RS,tl);rg.position.copy(A).addScaledVector(d,(B.distanceTo(A))*.5);rg.quaternion.setFromUnitVectors(V(0,0,1),d);
+if(i<N-3){const o=d.clone().cross(V(1,0,0)).normalize(),c=add(new THREE.ConeGeometry(r0*.22,r0*.9,4),i%2?SD:PD,tl);c.position.copy(A).addScaledVector(o,r0*1.05);c.quaternion.setFromUnitVectors(UP,o.clone().addScaledVector(d,-.6).normalize());}}
+const tp=TC.getPoint(1),td=TC.getTangent(1);sph(.1,LM,tl,tp.toArray());[0,1,2].forEach(k=>{const a=k*2.094,sd=V(Math.cos(a),Math.sin(a)*.3,Math.sin(a)).normalize(),p1=tp.clone().addScaledVector(td,.12).addScaledVector(sd,.06),p2=p1.clone().addScaledVector(td,.22).addScaledVector(sd,.14),p3=p2.clone().addScaledVector(td,.1).addScaledVector(sd,-.12);seg(tp,p1,.06,.05,LD,tl);seg(p1,p2,.05,.04,LD,tl);claw(tl,p2,p3.clone().sub(p2).normalize(),.3,.042);});
+f.pack(g,[hd,uj,lj,tq,tl]);return t=>{const sn=Math.max(0,Math.sin(t*.9))>.6?Math.sin(t*18)*.035:0;hd.rotation.set(-.42+Math.sin(t*.7)*.06+sn,Math.sin(t*.5)*.22,0);lj.rotation.x=.44+.08*Math.sin(t*1.3);tq.rotation.y=Math.sin(t*2.1)*.12;tl.rotation.y=Math.sin(t*.8)*.12;tl.rotation.x=Math.sin(t*1.1)*.03;};});}
+// 外星異形吸食者（v2.8）：蒼白的光頭、細長的頸子一圈一圈；駝著的身體背上一排骨刺，兩側是暗紅色的肋紋；四條腿是長長的刀刃，上半段暗紅、下半段發亮的黑，刀尖插在地上
+function buildXenoleech(){return piece(g=>{pBase(1.6,'#2a1a24');const b=new THREE.Group();g.add(b);DEF=b;const f=folk('#ddd2c6');
+const SK=f.SKN,SD=M('#ada094'),RB=M('#6a3048'),RD=M('#7c1a2c',{e:'#200206'}),BR=M('#7a1222',{e:'#160204'}),BK=M('#140a10'),HL=M('#d87888'),HK=M('#5c4c5c'),SP=M('#ece2d6'),VD=M('#0c0608');
+// 刀刃腿：從關節一路收尖到地面，上半段暗紅、下半段黑，前緣一條反光
+const blade=(A,B,r)=>{const mid=A.clone().lerp(B,.42),d=B.clone().sub(A).normalize(),sd=V(0,1,0).cross(d).normalize();cyl(A,mid,r,r*.62,BR).scale.x=.6;cyl(mid,B,r*.62,.006,BK).scale.x=.6;
+f.tube([A.clone().addScaledVector(sd,r*.5),mid.clone().addScaledVector(sd,r*.34)],.012,HL,null,4);f.tube([mid.clone().addScaledVector(sd,r*.34),B.clone().addScaledVector(d,-.15)],.01,HK,null,4);};
+const ribbed=(A,B,r0,r1,n,par)=>{cyl(A,B,r0*.9,r1*.9,RB,par);const d=B.clone().sub(A);for(let i=0;i<=n;i++){const u=i/n,r=r0+(r1-r0)*u,m=add(new THREE.TorusGeometry(r*.92,r*.18,5,14),i%2?RD:RB,par);m.position.copy(A).addScaledVector(d,u);m.quaternion.setFromUnitVectors(V(0,0,1),d.clone().normalize());}};
+// 身體：駝著的軀幹，背上是一片蒼白的皮，底下是暗紅色的肋紋
+const tb=new THREE.Group();b.add(tb);DEF=tb;const SPN=new THREE.CatmullRomCurve3([V(0,3.45,-.95),V(0,3.95,-.4),V(0,4.38,.15),V(0,4.75,.42)]);
+for(let i=0;i<=10;i++){const u=i/10,p=SPN.getPoint(u),r=.36+.12*Math.sin(u*Math.PI);sph(r,RB,null,p.toArray(),[1,.9,1]);const m=add(new THREE.TorusGeometry(r*.98,r*.13,5,16),i%2?RD:RB,null);m.position.copy(p);m.quaternion.setFromUnitVectors(V(0,0,1),SPN.getTangent(u));}
+for(let i=0;i<=14;i++){const u=i/14,p=SPN.getPoint(u),tg=SPN.getTangent(u),n=V(1,0,0).cross(tg).normalize().negate(),r=.36+.12*Math.sin(u*Math.PI);const m=sph(r*1.02,SK,null,p.clone().addScaledVector(n,r*.32).toArray(),[1.1,.6,1.5]);m.quaternion.setFromUnitVectors(UP,n);}sph(.42,SK,null,[0,4.5,.22],[1.1,.8,.9]);[-1,1].forEach(s=>sph(.26,SK,null,[s*.36,4.38,.25],[.9,.8,1.1]));
+for(let i=0;i<11;i++){const u=i/10,p=SPN.getPoint(u*.92),tg=SPN.getTangent(u*.92),n=V(1,0,0).cross(tg).normalize().negate(),L=.3+.25*Math.sin(u*Math.PI);const c=add(new THREE.ConeGeometry(.032,L,4),i%3?SP:RD,null);c.position.copy(p).addScaledVector(n,.38+L*.4);c.quaternion.setFromUnitVectors(UP,n.clone().addScaledVector(tg,-.45).normalize());}
+// 脖子和頭：一圈一圈的細頸，蒼白的大頭，黑色的小眼睛和一張會吸的小嘴
+ribbed(V(0,4.62,.38),V(0,5.15,.68),.17,.13,7,tb);const hd=new THREE.Group();hd.position.set(0,5.52,.78);hd.scale.setScalar(1.18);tb.add(hd);DEF=hd;sph(.36,SK,null,[0,.22,-.16],[.9,1,1.05]);
+sph(.4,SK,null,[0,.06,-.04],[.86,1.08,.98]);sph(.3,SK,null,[0,-.14,.1],[.8,.9,.85]);sph(.28,SD,null,[0,.06,.22],[1.05,.3,.5]);[-1,1].forEach(s=>{sph(.075,VD,null,[s*.13,-.02,.3],[1.2,.8,.5]);sph(.018,BM('#ffffff'),null,[s*.13-.02,0,.335]);f.tube([V(s*.05,.32,.28),V(s*.2,.26,.24),V(s*.3,.12,.16)],.012,SD,hd,6);});
+sph(.03,VD,null,[0,-.12,.36],[1,1.4,.6]);add(new THREE.TorusGeometry(.04,.016,6,14),M('#5a2430'),hd,[0,-.25,.31]);sph(.03,VD,null,[0,-.25,.32],[1,1,.5]);
+// 四條刀刃腿：前腳從肩膀往前插進地面，後腳膝蓋抬高、往後插；關節上各有一根短刺
+DEF=b;[-1,1].forEach(s=>{const S=V(s*.46,4.3,.3),E=V(s*.92,3.5,1.0),T=V(s*1.2,.6,1.62);ribbed(S,E,.17,.13,6,b);sph(.14,RD,null,E.toArray());blade(E,T,.13);const c=add(new THREE.ConeGeometry(.03,.5,4),BK,null,E.clone().add(V(s*.05,.25,0)).toArray());c.rotation.z=-s*.25;
+const H=V(s*.36,3.5,-.82),K=V(s*.9,4.0,-1.45),T2=V(s*1.1,.6,-1.75);ribbed(H,K,.18,.14,6,b);sph(.15,RD,null,K.toArray());blade(K,T2,.14);const c2=add(new THREE.ConeGeometry(.03,.55,4),BK,null,K.clone().add(V(s*.04,.3,-.05)).toArray());c2.rotation.z=-s*.2;});
+f.pack(g,[tb,hd]);return t=>{const br=Math.sin(t*1.2);tb.position.y=br*.03;hd.rotation.set(.1+Math.sin(t*.8)*.08,Math.sin(t*.5)*.35,Math.sin(t*.65)*.12);};});}
+const PIECE={dog:buildDog,crow:buildCrow,rat:buildRat,shadow:buildShadow,doll:buildDoll,drowned:buildDrowned,tentacle:buildTentacle,cultist:buildCultist,deer:buildDeer,ghost:buildGhost,fly:buildFly,armor:buildArmor,owl:buildOwl,woman:buildWoman,man:buildMan,angler:buildAngler,burning:buildBurning,skinless:buildSkinless,alien:buildAlien,skullslug:buildSkullslug,hamster:buildHamster,lanky:buildLanky,devourer:buildDevourer,cow:buildCow,xiaoling:buildXiaoling,imp:buildImp,palewhale:buildPalewhale,noctis:buildNoctis,vittorio:buildVittorio,chihaya:buildChihaya,goth:buildGoth,moto:buildMoto,police:buildPolice,houndmaster:buildHoundmaster,ironfist:buildIronfist,kingpin:buildKingpin,bigfoot:buildBigfoot,mothfairy:buildMothfairy,hippie:buildHippie,arsonist:buildArsonist,sorcerer:buildSorcerer,gabriel:buildGabriel,puca:buildPuca,aisling:buildAisling,xenotyrant:buildXenotyrant,xenohybrid:buildXenohybrid,xenotracker:buildXenotracker,xenoleech:buildXenoleech};
 // ===== 棋子擺位 =====
 const FS=.55,FG=ROOM.figs||{t:[1.5,.8,.8],m:[2.4,-1.2,.9]};
 const tFig=buildT(),mFig=buildM();
@@ -3739,6 +3857,10 @@ blast:{every:2,dmg:'1d6',n:'塵爆',warn:'發光的鱗粉越飄越濃，提燈�
 arsonist:{name:'縱火犯',hp:11,atk:50,dmg:'1d6',san:['0','1d3'],vs:5.6,moves:['潑出點燃的汽油'],weak:['滅火器','水桶','水壺','水瓶','濕毛巾','濕毯子'],weakT:'{n}把火撲滅了——縱火犯手上的打火機「嗤」的一聲熄掉，她往後退了好幾步！',t:'刺鼻的汽油味飄了過來。橘色頭髮的女人站在那裡，骷髏面罩底下看不出表情，拇指「喀」的一聲打著了打火機。',die:'縱火犯跪倒在地，汽油桶滾到一旁。打火機從她手裡滑落，火苗閃了兩下，熄了。',fleeT:'身後「轟」的一聲亮了起來，熱氣追著我們的背。我們衝出火光的範圍，遠遠聽見機車發動的聲音。'},
 sorcerer:{name:'咒術師',hp:12,atk:50,dmg:'1d6',san:['1','1d6'],vy:2.5,vs:7,moves:['咒文繃帶絞緊'],weak:['御札','護符','鹽','聖水','打火機','火柴','火把'],weakT:'{n}衝上前去——寫滿咒文的繃帶像被燙到一樣縮了回去，能面底下傳出沙啞的慘叫！',t:'寫滿咒文的繃帶在空中慢慢游動。繃帶的中央浮著一張白色的能面，眼縫裡亮起了紅光。',die:'繃帶一條一條失去力氣，落在地上。能面裂成兩半，底下什麼也沒有。',fleeT:'繃帶擦過我們的腳踝，又縮了回去。誦經一樣的低語聲，過了好久才聽不見。'},
 gabriel:{name:'大天使加百列',hp:22,atk:60,dmg:'2d6',armor:2,san:['1','1d10'],scale:.58,vy:2.7,vs:8.4,moves:['血肉之翼橫掃'],weak:['聖水','十字架','聖經','鏡子'],weakT:'{n}把它舉了起來——光環上的眼睛一隻接一隻閉上，黑色的翅膀痛苦地蜷縮起來！',t:'燈光變成了血一樣的紅色。黑色的翅膀從翻開的血肉裡展開，光環上的每一隻眼睛，同時轉過來看著我們。',die:'光環「啪」地裂開，上面的眼睛全部失去了光。祂散成一地焦黑的羽毛，空氣裡只剩下走了調的聖歌。',fleeT:'我們不敢回頭，只是一直跑。背後那些視線，過了很久很久才消失。'},
+xenotyrant:{name:'外星異形暴君',hp:16,atk:55,dmg:'1d8',armor:1,san:['1','1d10'],scale:.6,vy:2.5,vs:8.2,moves:['巨爪橫掃'],weak:['打火機','火把','火柴','汽油','燃燒瓶','噴燈','火焰噴射器','液態氮','超聲波','超音波'],weakT:'{n}把它對準了牠——甲殼的縫隙冒出白煙，外星異形暴君發出刺耳的尖嘯，往後退了好幾步！',t:'通風口的鐵網整片飛了出來。一個灰色的巨大身影從裡面擠出來，慢慢站直，甲殼的縫隙裡透出紅光，一雙黃色的眼睛亮了起來。',die:'外星異形暴君的甲殼一片一片裂開，紅光從縫隙裡熄滅。牠跪了下去，再也沒有站起來。',fleeT:'我們頭也不回地跑。背後傳來牆壁被撞穿的聲音，一次、兩次……然後安靜了。'},
+xenohybrid:{name:'外星人類混種暴君',hp:24,atk:60,dmg:'3d4',armor:2,san:['1','1d10'],scale:.7,vy:2.9,vs:9.4,moves:['利爪撕裂','甲殼重拳'],weak:['打火機','火把','火柴','汽油','燃燒瓶','噴燈','火焰噴射器','液態氮','超聲波','超音波'],weakT:'{n}把它對準了牠——甲殼的縫隙冒出白煙，掛在牠身上的人皮跟著抽搐起來，牠用好幾個人的聲音同時慘叫！',t:'黑暗裡有人在喊救命，聲音很熟悉。我們轉過轉角——站在那裡的東西比門框還高，身上掛著一片一片的人皮，一雙紅色的眼睛低頭看著我們。',say:'……主人，那不是人。不要回應牠。',die:'外星人類混種暴君倒了下去。牠最後發出的聲音，像是很多人同時嘆了一口氣。紅色的眼睛慢慢暗了。',fleeT:'我們拚命地跑。身後那個聲音一直在叫我們的名字，用的是我們認識的人的聲音。'},
+xenotracker:{name:'外星異形追蹤者',hp:12,atk:50,dmg:'1d6',san:['1','1d6'],vy:1.7,vs:6.8,moves:['循著血味撲咬'],scent:1,weak:['打火機','火把','火柴','汽油','燃燒瓶','噴燈','火焰噴射器','液態氮','芳香劑','香水','空氣清新劑'],lose:['芳香劑','香水','空氣清新劑'],weakT:'{n}把它朝牠用了下去——外星異形追蹤者往後一縮，發出尖銳的嘶叫！',loseT:'刺鼻的香味蓋過了一切。追蹤者甩著頭不停地嗅，一時間找不到我們在哪裡。',lostT:'外星異形追蹤者抽動著頭，在原地打轉嗅聞……牠找不到目標，這一輪沒有撲過來。',t:'黑暗裡傳來一陣急促的嗅聞聲。一隻淡粉色的東西貼著地面爬了出來，尖長的頭左右擺動，最後停在我們身上，慢慢裂開了嘴。',die:'外星異形追蹤者抽搐了幾下，捲起來的尾巴慢慢鬆開。嗅聞聲停了。',fleeT:'我們拚命地跑，身後的嗅聞聲一路跟著……直到再也聽不見。'},
+xenoleech:{name:'外星異形吸食者',hp:11,atk:45,dmg:'2d2',san:['1','1d6'],vy:2.6,vs:7.6,moves:['口器吸食'],weak:['打火機','火把','火柴','汽油','燃燒瓶','噴燈','火焰噴射器','液態氮'],weakT:'{n}把它對準了牠——外星異形吸食者的刀刃腿一陣亂顫，整個身體往後縮了起來！',t:'一陣濕黏的吸吮聲停了下來。那東西從屍體上抬起蒼白的大頭，四條刀刃一樣的長腿一根一根插進地板，朝我們轉了過來。',die:'外星異形吸食者的長腿一根一根折斷，蒼白的頭重重落在地上。吸吮聲終於停了。',fleeT:'牠沒有追上來。回頭看的時候，牠已經又低下頭，回到那具屍體上。'},
 imp:{name:'低階惡魔',hp:3,atk:40,dmg:'1d2',san:['0','1d2'],weak:['鹽','聖水','十字架'],banish:'神秘學',poof:'#d42a2a',t:'紅霧散開，一隻小小的紅色惡魔蹲在那裡，咧嘴露出滿口尖牙，兩手冒著火。',say:'……諾克提斯小姐，又是妳。',die:'「噗」的一聲，低階惡魔散成一團紅霧，只留下一股硫磺味。'},
 palewhale:{name:'蒼白人鯨',hp:22,atk:60,dmg:'2d6',armor:2,san:['1','1d10'],scale:.85,vy:2.6,vs:8.5,ambush:1,mist:10,face:1,weak:['石油','汽油','燃油','魚叉','探照燈','照明彈','電線','電纜'],t:'水面猛地炸開——一頭蒼白的巨鯨躍出水面，牠的頭是一張人類的骷髏臉！',ambushT:'牠躍出水面的那一刻，就朝我們撲了下來！',mistT:'水面上湧起一片蒼白的海霧，四周一下子看不清楚了（閃避 -10）。',die:'蒼白人鯨發出一聲像人一樣的哀號，翻著灰白的肚子沉回水底，再也沒有浮上來……',fleeT:'我們拚命往離水最遠的地方跑。身後傳來巨大的拍水聲——牠離不開水，追不上來了。'}};
 const WP=Object.assign({'武士刀':'1d8','日本刀':'1d8','斧':'1d8','刀':'1d6','球棒':'1d6','鐵管':'1d6','撬棍':'1d6','鏟':'1d6','鍬':'1d6','手電筒':'1d4','燭台':'1d4','手杖':'1d4','匕首':'1d4','剪刀':'1d4','手槍':{dmg:'1d10',sk:'射擊'},'左輪':{dmg:'1d10',sk:'射擊'},'獵槍':{dmg:'2d6',sk:'射擊'}},RUN.weapons||{},ROOM.weapons||{});
@@ -4008,13 +4130,14 @@ function blastTurn(m,done){const B=m.blast;m.dust=0;setTimeout(()=>{if(!FT||G.ov
 G.pc.slice().forEach(p=>{if(!G.pc.includes(p))return;const s=skillOf(p,{sk:'閃避'}),r=roll(100),l=level(r,s),ok=l.t==='great'||l.t==='ok',v=ok?Math.floor(d/2):d;log(`${p.name}｜閃避 ${s}% → 擲出 ${r}　${l.n}`,'roll');if(v)hurt(p,v);else log(`${p.name}撲倒在地，火焰從頭頂掠過。`,'narr');});checkOver();render();setTimeout(done,1300);},500);}
 function monsterTurn(first){const m=FT.m;let n=first?1:m.attacks||1,c=0;busy=true;render();
 const step=()=>{if(!FT||G.over||n<=0){busy=false;if(FT&&!G.over){if(!first)tickNight();checkOver();if(!G.over){if(m.blast&&m.dust===m.blast.every-1)log(m.blast.warn,'event');newRound();}}render();return;}n--;
-const tg=pickR(G.pc),r=roll(100),lv=level(r,m.atk),mi=m.moves?c++%m.moves.length:0,mv=m.moves?m.moves[mi]+'・':'';
+const hurtP=m.scent?G.pc.filter(p=>p.hp<p.hpM):[],tg=pickR(hurtP.length?hurtP:G.pc),r=roll(100),lv=level(r,m.atk),mi=m.moves?c++%m.moves.length:0,mv=m.moves?m.moves[mi]+'・':'';
 showDice(r,m.name+' 攻擊',m.atk,lv,()=>{log(`${m.name}｜${mv}攻擊${tg.name} ${m.atk}% → 擲出 ${r}　${lv.n}`,'roll');
 if(lv.t==='fail'||lv.t==='bad'){log(`${m.name}撲了個空。`,'narr');setTimeout(step,250);return;}
 const ds=skillOf(tg,{sk:'閃避'}),r2=roll(100),l2=level(r2,ds);
 showDice(r2,tg.name+' 閃避',ds,l2,()=>{log(`${tg.name}｜閃避 ${ds}% → 擲出 ${r2}　${l2.n}`,'roll');
 if(l2.t==='great'||(l2.t==='ok'&&lv.t!=='great'))log(`${tg.name}閃開了！`,'narr');else hurt(tg,lv.t==='great'?dmax(m.dmg):dice(m.dmg));
 checkOver();setTimeout(step,250);});});};
+if(m.lost&&!first){m.lost=0;log(m.lostT,'event');n=0;step();return;}
 if(m.blast&&!first){m.dust=(m.dust||0)+1;if(m.dust>=m.blast.every){blastTurn(m,()=>{n=0;step();});return;}}step();}
 // v：固定的命中率（千早的側踢、繁星之彩），只再加上狀態的加減
 const skW=(p,w)=>w.v==null?skillOf(p,{sk:w.sk}):Math.max(0,w.v+fxB(p,w.sk));
@@ -4047,7 +4170,7 @@ if(ok){if(G.night>0){G.night=Math.max(0,G.night-e.night);log(`剛才的那一段
 SANP().filter(q=>q.hp>0&&q.san>0).forEach(q=>{const h0=q.hp,s0=q.san,h=dice(e.hp),n=dice(e.san);q.hp=Math.max(h0,Math.min(q.hpM,h0+h));q.san=Math.max(s0,Math.min(sanMax(q),s0+n));log(`${q.name} HP +${q.hp-h0}（${q.hp}/${q.hpM}）、SAN +${q.san-s0}（${q.san}）`,'get');});sayL(p,pickR(d.eatL));}
 else{log('噗卡心滿意足地舔了舔嘴——牠吃到了別的可能性。什麼也沒有改變。','narr');sayL(p,pickR(d.eatNg));}
 u.hp=Math.max(0,u.hp-2);u.hpM=Math.max(u.hp,u.hpM-2);if(u.hp<=0)allyLeave(u);else log(`一隻噗卡吃飽了，化成綠色的光點。噗卡群剩 ${herdN(u)} 隻（HP ${u.hp}/${u.hpM}）。`,'narr');nextActor();});}
-function useWeak(it){const p=actor(),m=FT.m;log(m.weakT?fm(m.weakT,p.name):`${p.name}拿出「${it}」——${m.name}發出刺耳的尖叫！`,'get');if(!m.keepWeak){G.inv.splice(G.inv.indexOf(it),1);log('失去物品：'+it,'san');}if(m.blast&&m.dust){m.dust=0;log('空中的鱗粉散了，塵爆要重新累積。','get');}
+function useWeak(it){const p=actor(),m=FT.m;log(m.weakT?fm(m.weakT,p.name):`${p.name}拿出「${it}」——${m.name}發出刺耳的尖叫！`,'get');if(!m.keepWeak){G.inv.splice(G.inv.indexOf(it),1);log('失去物品：'+it,'san');}if(m.blast&&m.dust){m.dust=0;log('空中的鱗粉散了，塵爆要重新累積。','get');}if(m.lose&&m.lose.some(x=>it.includes(x))){m.lost=1;log(m.loseT,'get');}
 if(dmgMon(dice(m.weakDmg||'2d6')))return;nextActor();}
 function flee(){const p=actor(),s=skillOf(p,{sk:'閃避'}),r=roll(100),lv=level(r,s);busy=true;render();
 showDice(r,'閃避',s,lv,()=>{busy=false;log(`${p.name}｜逃跑・閃避 ${s}% → 擲出 ${r}　${lv.n}`,'roll');if(lv.t==='great'||lv.t==='ok')endFight('flee');else{log(`${p.name}想逃，卻被擋住了去路！`,'narr');nextActor();}});}
